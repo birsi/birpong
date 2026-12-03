@@ -3,7 +3,7 @@ import type { Side, State } from "../../domain/engine";
 import type { MatchRecord } from "../../domain/stats";
 import { createGame } from "../../game/createGame";
 import { TableScene } from "../../game/TableScene";
-import { button, el } from "../../ui/dom";
+import { button, el, splitLetters } from "../../ui/dom";
 import { resultView } from "../screenModels";
 import type { Navigator, Screen } from "../types";
 
@@ -39,7 +39,11 @@ export class ResultScreen implements Screen {
 
     const headline = el("div", "headline");
     headline.append(
-      el("h1", `display display--big${view.won ? " display--accent" : ""}`, view.title),
+      splitLetters(
+        el("h1", `display display--big ${view.won ? "display--win" : "display--lose"}`),
+        view.title,
+        "result__letter",
+      ),
     );
     const score = el("div", "count");
     score.append(el("span", "count__n", view.score), el("span", "count__l", "cups sunk"));

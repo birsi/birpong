@@ -43,9 +43,13 @@
   font-weight: 700;
   letter-spacing: 0.12em;
 }
-/* Each letter cycles through the palette a beat after the one before it, so colour ripples across. */
+/* While rippling (started by hovering the title, see HomeScreen), each letter cycles through the
+   palette a beat after the one before it, so colour ripples across. */
 .hero__letter {
+  cursor: default;
   display: inline-block;
+}
+.hero__letter--rippling {
   animation: hero-letter 3.2s ease-in-out infinite;
   animation-delay: calc(var(--i) * 0.14s);
 }
@@ -53,17 +57,14 @@
   0%,
   100% {
     color: var(--color-text-strong);
-    transform: translateY(0);
     filter: none;
   }
   18% {
     color: var(--color-accent);
-    transform: translateY(-0.08em);
     filter: drop-shadow(0 0 0.18em color-mix(in srgb, var(--color-accent) 70%, transparent));
   }
   36% {
     color: var(--color-brand-aws);
-    transform: translateY(0);
     filter: drop-shadow(0 0 0.14em color-mix(in srgb, var(--color-brand-aws) 60%, transparent));
   }
   55% {
@@ -72,7 +73,49 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero__letter {
+  .hero__letter--rippling {
+    animation: none;
+  }
+}
+/* The result title: a wave of light runs through it, a hop for a win and a sag for a loss. */
+.display--win {
+  --wave-base: var(--color-accent);
+  --wave-peak: color-mix(in srgb, var(--color-accent) 35%, var(--color-text-strong));
+  --wave-lift: -0.12em;
+  color: var(--wave-base);
+}
+.display--lose {
+  --wave-base: var(--color-danger);
+  --wave-peak: color-mix(in srgb, var(--color-danger) 45%, var(--color-text-strong));
+  --wave-lift: 0.08em;
+  color: var(--wave-base);
+}
+.result__letter {
+  display: inline-block;
+  white-space: pre;
+  animation: result-letter 2.6s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.12s);
+}
+@keyframes result-letter {
+  0%,
+  100% {
+    color: var(--wave-base);
+    transform: translateY(0);
+    filter: none;
+  }
+  20% {
+    color: var(--wave-peak);
+    transform: translateY(var(--wave-lift));
+    filter: drop-shadow(0 0 0.2em color-mix(in srgb, var(--wave-base) 75%, transparent));
+  }
+  45% {
+    color: var(--wave-base);
+    transform: translateY(0);
+    filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .result__letter {
     animation: none;
   }
 }

@@ -4,7 +4,7 @@ import { isRoomCode, normalizeRoomCode } from "../../online/roomCode";
 import { MAX_NICKNAME, checkNickname, type ProfileStore } from "../../storage/ProfileStore";
 import { RULES_URL } from "../../ui/components/MatchPage";
 import { createTableHero } from "../../ui/components/TableHero";
-import { button, el } from "../../ui/dom";
+import { button, el, splitLetters } from "../../ui/dom";
 import type { Navigator, Screen } from "../types";
 
 const DEFAULT_LEVEL: CpuLevel = "medium";
@@ -16,16 +16,26 @@ export interface HomeOptions {
   invite?: string;
 }
 
-/** The big title, one span per letter so each can run its own colour animation. */
+/**
+ * The big title. Hovering it starts a colour ripple; once the cursor leaves, each letter finishes the
+ * cycle it is in and settles back to white instead of snapping.
+ */
 function heroTitle(text: string): HTMLHeadingElement {
-  const title = el("h1", "display display--hero");
-  title.ariaLabel = text;
-  [...text].forEach((char, i) => {
-    const letter = el("span", "hero__letter", char);
-    letter.ariaHidden = "true";
-    letter.style.setProperty("--i", String(i));
-    title.append(letter);
+  const title = splitLetters(el("h1", "display display--hero"), text, "hero__letter");
+  const letters = [...title.children] as HTMLElement[];
+  let hovered = false;
+  title.addEventListener("mouseenter", () => {
+    hovered = true;
+    for (const letter of letters) letter.classList.add("hero__letter--rippling");
   });
+  title.addEventListener("mouseleave", () => {
+    hovered = false;
+  });
+  for (const letter of letters) {
+    letter.addEventListener("animationiteration", () => {
+      if (!hovered) letter.classList.remove("hero__letter--rippling");
+    });
+  }
   return title;
 }
 
@@ -66,7 +76,12 @@ export class HomeScreen implements Screen {
       banner.setAttribute("role", "status");
       page.append(banner);
     }
-    page.append(heroTitle("BIRPONG"), createTableHero(), this.profileCard(), this.modes());
+    page.append(
+      heroTitle("BIRPONG"),
+      createTableHero(),
+      this.profileCard(),
+      this.modes(),
+    );
     root.replaceChildren(page);
     this.renderLevels();
     this.refresh();
