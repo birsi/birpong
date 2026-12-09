@@ -3,17 +3,14 @@ import { BALLS_PER_ROUND } from "../domain/engine";
 import { hint, turnTitle, type Names } from "./narration";
 import type { Shot } from "../domain/engine";
 
-/** One cup in the dots of a score card. */
 export type DotKind = "standing" | "hit" | "gone";
 
 export interface ScoreView {
   side: Side;
   name: string;
   tag: string;
-  /** The side the person at this screen plays. */
   mine: boolean;
   standing: number;
-  /** Always CUPS_PER_SIDE dots: standing cups, then cups hit this turn, then removed cups. */
   dots: DotKind[];
 }
 
@@ -25,7 +22,6 @@ export function scoreView(
   mine: boolean,
 ): ScoreView {
   const standing = state.cups[side].length;
-  // Cups hit by the thrower this turn are still on the table until the turn ends.
   const hits = side === state.thrower ? 0 : state.pending.length;
   const dots: DotKind[] = Array.from({ length: CUPS_PER_SIDE }, (_, i) =>
     i < standing - hits ? "standing" : i < standing ? "hit" : "gone",
@@ -42,7 +38,6 @@ export interface BallView {
 
 export interface TurnView {
   title: string;
-  /** The balls of the current round; null once the game is over. */
   balls: BallView[] | null;
   text: string;
   over: boolean;
@@ -82,7 +77,6 @@ export interface LogRow {
   result: string;
 }
 
-/** The last throws, newest first. */
 export function logRows(state: State, names: Names, count = 5): LogRow[] {
   return state.log
     .slice(-count)

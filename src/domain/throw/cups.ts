@@ -5,11 +5,9 @@ import { CUP_RADIUS, RICOCHET_ARC, RICOCHET_REACH } from "./constants";
 export interface CupHit {
   id: number;
   center: Point;
-  /** Distance from the cup centre to the landing point. */
   dist: number;
 }
 
-/** Nearest cup whose outer rim contains `point`, or null. */
 export function nearestCup(defender: Side, cups: readonly Cup[], point: Point): CupHit | null {
   let best: CupHit | null = null;
   for (const cup of cups) {
@@ -25,7 +23,6 @@ const angleBetween = (a: number, b: number): number => {
   return diff > Math.PI ? 2 * Math.PI - diff : diff;
 };
 
-/** The standing cup nearest the kick direction, within reach of the cup that was clipped. */
 export function ricochetCup(
   defender: Side,
   cups: readonly Cup[],

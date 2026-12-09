@@ -12,7 +12,5 @@ export const TABLE_Y = 5;
 
 export const BALL_RADIUS = 2.2;
 
-/** Table cm to canvas pixels. */
 export const toPx = (p: Point): Point => ({ x: (p.x + TABLE_X) * U, y: (p.y + TABLE_Y) * U });
-/** Canvas pixels to table cm. */
 export const toCm = (x: number, y: number): Point => ({ x: x / U - TABLE_X, y: y / U - TABLE_Y });

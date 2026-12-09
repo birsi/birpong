@@ -45,7 +45,6 @@ describe("landing", () => {
 
 describe("resolveThrow", () => {
   const cups = makeRack(10);
-  // Pull so the throw is aimed straight at the tip of the right rack.
   const tip = { x: 240 - 31.9, y: 30 };
   const aimAt = (power: number) => {
     const dx = tip.x - origin.x;
@@ -92,7 +91,6 @@ describe("resolveThrow", () => {
 describe("cup rim", () => {
   const cups = makeRack(10);
   const tip = { x: 240 - 31.9, y: 30 };
-  // Aim at the tip cup; scatter decides whether the ball lands in the core, on the rim or away.
   const landAt = (offset: number, seed: number) => {
     const dx = tip.x + offset - origin.x;
     const dy = tip.y - origin.y;
@@ -143,7 +141,6 @@ describe("cup rim", () => {
     const all: string[] = [];
     for (let seed = 1; seed <= 2000; seed++) all.push(landAt(0, seed).contact);
     const touched = all.filter((c) => c !== "none");
-    // Fewer than all touches are hits, because some bounce out.
     expect(rate(touched)).toBeLessThan(1);
     expect(rate(touched)).toBeGreaterThan(0.5);
   });

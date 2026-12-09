@@ -5,11 +5,8 @@ export { MAX_NICKNAME, MIN_NICKNAME, checkNickname, type NameCheck } from "../do
 
 const KEY = "birpong.profile";
 
-/** The player's nickname, kept on this device. There is no default: a name has to be chosen. */
 export interface ProfileStore {
-  /** The saved name, or null until a valid one has been chosen. */
   nickname(): string | null;
-  /** Save the name if it is valid; the result says whether it was and why not. */
   setNickname(raw: string): NameCheck;
 }
 

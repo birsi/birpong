@@ -4,9 +4,7 @@ import { parseMessage, type Message } from "./protocol";
 
 export type PeerId = string;
 
-/** A connection to the other browsers in a room. Real (Trystero) or in memory (tests). */
 export interface RoomLink {
-  /** Send to one peer, or to everyone in the room. */
   send(message: Message, to?: PeerId): void;
   onMessage(handler: (message: Message, from: PeerId) => void): () => void;
   onPeerJoin(handler: (peer: PeerId) => void): () => void;
@@ -23,10 +21,6 @@ const ACTION = "msg";
  */
 const leaving = new Map<string, Promise<void>>();
 
-/**
- * Peers find each other through Trystero's public relays and then talk over a WebRTC data
- * channel; no server of ours is involved.
- */
 export function joinTrysteroRoom(code: string): RoomLink {
   const roomId = `${APP_ID}-${code}`;
   const messages = new Emitter<{ message: Message; from: PeerId }>();

@@ -4,7 +4,6 @@ import type { Point } from "../../domain/geometry";
 import { SCENE_H, SCENE_W, TABLE_X, TABLE_Y, U, toPx } from "../layout";
 import { toCssColor, type Palette } from "../palette";
 
-/** The static picture: throwing zones, table, centre circle, rack outlines and the side labels. */
 export class Backdrop {
   private readonly labels: [Phaser.GameObjects.Text, Phaser.GameObjects.Text];
   private names: [string, string] = ["", ""];

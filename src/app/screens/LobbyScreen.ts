@@ -5,7 +5,6 @@ import { RpsDuel } from "../../ui/components/RpsDuel";
 import { button, el } from "../../ui/dom";
 import type { Navigator, Screen } from "../types";
 
-/** A guest that hears nothing from the host for this long gives up. */
 const JOIN_TIMEOUT_MS = 12_000;
 
 const MATCH_RULES: [string, string][] = [
@@ -17,13 +16,10 @@ const MATCH_RULES: [string, string][] = [
   ["Re-roll", "second thrower gets a last turn"],
 ];
 
-/** An online room before the match: who is here, rock, paper, scissors, and the rules. */
 export class LobbyScreen implements Screen {
   private readonly seats = el("div", "grid grid--2");
   private readonly duel: RpsDuel;
-  /** Both picks were in at the last render, so a new pair means a new reveal. */
   private bothPicked = false;
-  /** The countdown and reveal are playing; the result waits until they finish. */
   private revealing = false;
   private readonly start = button("btn btn--primary btn--block", "START MATCH", () =>
     this.session.start(),
@@ -61,7 +57,6 @@ export class LobbyScreen implements Screen {
     );
     this.render();
 
-    // A guest that never reaches the host: wrong code, or a network WebRTC cannot cross.
     if (session.role === "guest") {
       this.timer = setTimeout(() => {
         if (session.status === "waiting")
@@ -150,9 +145,7 @@ export class LobbyScreen implements Screen {
     }
     this.bothPicked = both;
 
-    // Until the reveal has played, the result stays a secret.
     const decided = first !== null && !this.revealing;
-    // Open while you have not picked, or after a tie.
     const canPick = first === null && (mine === null || theirs !== null);
     this.duel.setEnabled(connected && !this.revealing && canPick);
     this.duel.setHint(this.revealing ? "" : this.rpsMessage(connected, mine, theirs, first));

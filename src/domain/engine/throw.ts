@@ -4,7 +4,6 @@ import { opponent } from "./state";
 import { endTurn } from "./turn";
 import type { Cup, Shot, State } from "./types";
 
-/** Standing cups the thrower may take as the second cup of a bounce hit on `targetId`, nearest first. */
 export function secondCupCandidates(state: State, targetId: number): Cup[] {
   const defender = opponent(state.thrower);
   const target = state.cups[defender].find((c) => c.id === targetId);
@@ -15,10 +14,6 @@ export function secondCupCandidates(state: State, targetId: number): Cup[] {
     .sort((p, q) => cupDistance(defender, p, target) - cupDistance(defender, q, target));
 }
 
-/**
- * Cups newly hit by one throw: the targeted cup, plus for a bounce shot another standing cup that
- * is not already hit this turn: the one the thrower picked, or the nearest.
- */
 function hitCups(state: State, shot: Shot, target: Cup, second?: number): number[] {
   const hit = [target.id];
   if (shot === "bounce") {
@@ -32,7 +27,6 @@ function hitCups(state: State, shot: Shot, target: Cup, second?: number): number
   return hit;
 }
 
-/** One ball: mark hit cups, log it and, after the second ball of a round, end the round or the turn. */
 export function throwBall(
   state: State,
   shot: Shot,

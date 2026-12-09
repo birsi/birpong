@@ -14,9 +14,7 @@ export interface MatchPageParts {
   log: ThrowLog;
 }
 
-/** The match screen skeleton: header, scoreboards, the arena for the table, and the lower panels. */
 export class MatchPage {
-  /** Empty container the table scene is mounted into. */
   readonly arena = el("div", "arena");
 
   constructor(

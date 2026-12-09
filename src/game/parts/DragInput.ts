@@ -4,18 +4,14 @@ import type { Point } from "../../domain/geometry";
 import { BALL_START, MIN_POWER, aimFromPull, type Aim } from "../../domain/throw";
 import { toCm } from "../layout";
 
-/** How close to the ball (cm) a drag may start. */
 const GRAB_RADIUS = 16;
 
 export interface DragHandlers {
-  /** Whose ball can be dragged right now, or null when throwing is not allowed. */
   grabbableSide(): Side | null;
-  /** Called on every change of the drag (aim) and when it ends without a throw (null). */
   onAim(aim: Aim | null): void;
   onThrow(aim: Aim): void;
 }
 
-/** Pull-back-and-release input: the pull direction aims, the pull length sets the power. */
 export class DragInput {
   private side: Side | null = null;
   private aim: Aim | null = null;
@@ -30,12 +26,10 @@ export class DragInput {
     scene.input.on("pointerupoutside", () => this.release());
   }
 
-  /** The aim being dragged right now, if any. */
   get current(): Aim | null {
     return this.aim;
   }
 
-  /** Abandon the current drag, e.g. when throwing is no longer allowed. */
   cancel(): void {
     if (!this.aim) return;
     this.side = null;

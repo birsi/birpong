@@ -20,36 +20,25 @@ import { rimNote, turnSummary, YOU, type Names } from "./narration";
 import { newMatch } from "./newMatch";
 import { logRows, scoreView, turnView } from "./viewModels";
 
-/** How long the opponent's aim is shown before the ball is thrown. */
 const OPPONENT_AIM_MS = 700;
-/** Time to read the final result before the result screen opens. */
 const FINISH_MS = 1600;
 
 export interface MatchCallbacks {
-  /** Called once when the match is over, with the final state. */
   onFinished(state: State): void;
   onLeave(): void;
-  /** Online only: the other player left before the match was over. */
   onOpponentLeft(): void;
 }
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-/**
- * Runs one match, solo or online. It owns the game state and wires the pieces together: the rules
- * (domain), the table (Phaser scene) and the panels (DOM components). Where a throw's outcome
- * comes from is the driver's business. State flows one way: throw -> driver -> reduce -> render.
- */
 export class MatchController {
   private readonly narrationNames: Names;
   private state: State;
   private shot: Shot = "air";
-  /** Power of the aim being dragged, 0 when not dragging. */
   private power = 0;
   private busy = false;
   private finished = false;
   private disposed = false;
-  /** News from the last throw, shown in the turn card until the next one. */
   private note = "";
 
   private readonly scores: [ScoreCard, ScoreCard];
@@ -93,7 +82,6 @@ export class MatchController {
     void this.next();
   }
 
-  /** Stop everything: used when leaving the screen. */
   destroy(): void {
     this.disposed = true;
     this.driver.destroy();
@@ -118,7 +106,6 @@ export class MatchController {
     this.shotPanel.update({ shot: this.shot, power: this.power, enabled: this.localTurn });
   }
 
-  /** After every throw: report the end of the match, or wait for the opponent's turn. */
   private async next(): Promise<void> {
     if (this.disposed) return;
     if (this.state.phase === "over") {
@@ -146,7 +133,6 @@ export class MatchController {
     await this.resolveAndPlay(() => this.driver.opponentThrow(this.state));
   }
 
-  /** Get a throw from the driver, show it, apply it, then carry on with the next turn. */
   private async resolveAndPlay(resolve: () => Promise<ResolvedThrow>): Promise<void> {
     let thrown: ResolvedThrow;
     try {
@@ -197,11 +183,6 @@ export class MatchController {
     await this.next();
   }
 
-  /**
-   * After a bounce hit the thrower chooses the second cup: the local player clicks one, an online
-   * opponent sends their choice. Returns undefined when there is nothing to choose (one or no
-   * cup left to take) or the CPU threw, and the rules take the nearest cup.
-   */
   private async pickSecondCup(thrown: ResolvedThrow): Promise<number | undefined> {
     const { side, shot, result } = thrown;
     if (shot !== "bounce" || result.target === null) return undefined;

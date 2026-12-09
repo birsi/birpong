@@ -15,7 +15,6 @@ const DOT_SPACING = 1.8 * U;
 const TOUCHDOWN_RADIUS = 1.8 * U;
 const HANDLE_RADIUS = 1.5 * U;
 
-/** What the player sees while dragging: aim line, landing ring, bounce marker, pull handle, target cup. */
 export class AimOverlay {
   private readonly graphics: Phaser.GameObjects.Graphics;
   private readonly targetRing: Phaser.GameObjects.Arc;
@@ -49,7 +48,6 @@ export class AimOverlay {
 
     this.dottedLine(from, to);
 
-    // Landing ring: filled and wider for a bounce, which also gets a touchdown marker.
     const radius = RING_RADIUS[shot] * U;
     if (shot === "bounce") g.fillStyle(accent, 0.14).fillCircle(to.x, to.y, radius);
     g.lineStyle(0.45 * U, accent).strokeCircle(to.x, to.y, radius);
@@ -59,7 +57,6 @@ export class AimOverlay {
       g.strokeCircle(td.x, td.y, TOUCHDOWN_RADIUS);
     }
 
-    // Pull-back handle
     const handle = toPx(aim.handle);
     g.lineStyle(0.4 * U, strong).lineBetween(from.x, from.y, handle.x, handle.y);
     g.fillStyle(surface).fillCircle(handle.x, handle.y, HANDLE_RADIUS);
@@ -80,7 +77,6 @@ export class AimOverlay {
     }
   }
 
-  /** Ring around the cup the current aim would land on. */
   private highlightTarget(state: State, landing: { x: number; y: number }): void {
     const defender = opponent(state.thrower);
     const hit = nearestCup(defender, state.cups[defender], landing);

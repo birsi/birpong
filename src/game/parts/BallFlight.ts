@@ -11,7 +11,6 @@ const BOUNCE_MS = [430, 220] as const;
 const SINK_SCALE = 0.4;
 const SINK_ALPHA = 0.2;
 
-/** The resting balls and the animation of a thrown ball, including what it does at the cups. */
 export class BallFlight {
   private readonly resting: Record<
     Side,
@@ -40,12 +39,10 @@ export class BallFlight {
       .setDepth(10);
   }
 
-  /** Mark whose ball is ready to throw (a glowing ring), or none. */
   highlight(side: Side | null): void {
     for (const s of [0, 1] as const) this.resting[s].ring.setVisible(s === side);
   }
 
-  /** Animate a throw to where it lands and what it does there. Resolves when the ball is gone. */
   async play(side: Side, result: ThrowResult, shot: Shot): Promise<void> {
     const origin = BALL_START[side];
     const defender = opponent(side);
@@ -91,7 +88,6 @@ export class BallFlight {
     ball.setVisible(false).setAlpha(1).setScale(1);
   }
 
-  /** Fly in a straight line while swelling and shrinking, which reads as an arc seen from above. */
   private hop(
     ball: Phaser.GameObjects.Arc,
     from: Point,
@@ -113,10 +109,6 @@ export class BallFlight {
     return this.tween({ targets: ball, x: b.x, y: b.y, duration, ease });
   }
 
-  /**
-   * A miss: hop on through the given points, each hop lower than the last, and let the ball roll
-   * to a stop. A ball that missed inside the rack thus bounces off the cups and out of the rack.
-   */
   private async bounceAway(
     ball: Phaser.GameObjects.Arc,
     from: Point,
@@ -149,7 +141,6 @@ export class BallFlight {
     return this.tween({ targets: ball, alpha: 0, duration: 200 });
   }
 
-  /** Orbit the rim with a shrinking radius, then drop in. `from` and `center` are canvas pixels. */
   private async rattle(ball: Phaser.GameObjects.Arc, center: Point, from: Point): Promise<void> {
     const start = Math.atan2(from.y - center.y, from.x - center.x);
     const r0 = Math.max(Math.hypot(from.x - center.x, from.y - center.y), 2 * U);

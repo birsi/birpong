@@ -1,4 +1,3 @@
-/** Create an element with an optional class name and text. */
 export function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
   className?: string,
@@ -17,10 +16,6 @@ export function button(className: string, text: string, onClick: () => void): HT
   return element;
 }
 
-/**
- * Fill `element` with one span per letter so each can run its own animation, staggered by its
- * position (`--i`). The element keeps the whole text as its accessible name.
- */
 export function splitLetters<T extends HTMLElement>(
   element: T,
   text: string,

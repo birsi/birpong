@@ -4,7 +4,6 @@ import RandomDataGenerator from "phaser-rng";
 
 export type Rng = Phaser.Math.RandomDataGenerator;
 
-/** Seeded generator: the same seed always gives the same sequence. */
 export function createRng(seed: string | number): Rng {
   return new RandomDataGenerator([String(seed)]);
 }

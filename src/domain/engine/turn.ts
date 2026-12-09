@@ -3,7 +3,6 @@ import { opponent } from "./state";
 import { endSuddenDeathTurn, startSuddenDeath } from "./suddenDeath";
 import type { State } from "./types";
 
-/** Remove the cups hit this turn, re-rack, and decide who throws next or who has won. */
 export function endTurn(state: State): State {
   const defender = opponent(state.thrower);
   const removed = new Set(state.pending);
@@ -31,7 +30,6 @@ export function endTurn(state: State): State {
   }
 
   if (!rackCleared) return swapped;
-  // The side that threw first cleared the rack: the other side gets one last turn.
   if (state.thrower === state.first) return { ...swapped, phase: "reroll" };
   return { ...ended, phase: "over", winner: state.thrower };
 }

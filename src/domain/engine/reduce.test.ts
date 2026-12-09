@@ -137,10 +137,10 @@ describe("ending", () => {
     let s = withCups(started(), 1, 1);
     s = play(s, air(0));
     s = withCups(s, 0, 2);
-    s = play(s, air(0), air(1)); // sudden death starts, side 0 throws
-    s = play(s, air(0), air(null)); // side 0 removes one of side 1's cups
+    s = play(s, air(0), air(1));
+    s = play(s, air(0), air(null));
     expect(s.phase).toBe("throwing");
-    s = play(s, air(null), air(null)); // side 1 misses
+    s = play(s, air(null), air(null));
     expect(s.phase).toBe("over");
     expect(s.winner).toBe(0);
   });
@@ -153,10 +153,9 @@ describe("ending", () => {
   });
 
   it("ends the turn at once when the last cups are already hit, with no second ball", () => {
-    // One bounce hit takes both remaining cups: nothing is left to throw at.
     let s = withCups(started(), 1, 2);
     s = play(s, bounce(0));
-    expect(s.phase).toBe("reroll"); // the first thrower cleared the rack: last chance for the other side
+    expect(s.phase).toBe("reroll");
     expect(s.thrower).toBe(1);
     expect(s.cups[1]).toHaveLength(0);
     expect(s.log).toHaveLength(1);

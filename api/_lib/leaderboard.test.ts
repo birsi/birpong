@@ -9,7 +9,7 @@ describe("/api/leaderboard", () => {
   it("counts a win once and lists it", async () => {
     const res = await post({ matchId: "t1", name: "  Anna ", won: true, opponent: "CPU hard" });
     expect(res.status).toBe(200);
-    await post({ matchId: "t1", name: "Anna", won: true, opponent: "CPU hard" }); // resent
+    await post({ matchId: "t1", name: "Anna", won: true, opponent: "CPU hard" });
     await post({ matchId: "t2", name: "anna", won: false, opponent: "CPU hard" });
     const body = (await (await GET()).json()) as { rows: unknown[] };
     expect(body.rows).toContainEqual({

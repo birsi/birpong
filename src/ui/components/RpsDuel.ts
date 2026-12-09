@@ -12,13 +12,11 @@ const COUNTDOWN = ["ROCK", "PAPER", "SCISSORS"];
 const POP_MS = 450;
 const RESULT_MS = 500;
 
-/** How the duel ended, seen from the local player. */
 export type RpsOutcome = "win" | "lose" | "tie";
 
 export interface RpsDuelOptions {
   you: string;
   them: string;
-  /** The other side's tag, e.g. CPU. */
   themTag?: string;
   onPick: (choice: Rps) => void;
 }
@@ -31,7 +29,6 @@ interface Side {
   name: HTMLElement;
 }
 
-/** Show a hand, or the "?" while it is unknown. Only hands are marked, so only they get mirrored. */
 function setGlyph(side: Side, choice: Rps | null): void {
   side.glyph.textContent = choice ? GLYPH[choice] : UNKNOWN;
   side.glyph.classList.toggle("rps__glyph--hand", choice !== null);
@@ -40,10 +37,6 @@ function setGlyph(side: Side, choice: Rps | null): void {
 const reducedMotion = () =>
   window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
-/**
- * Rock, paper, scissors as a little face-off: a hint, both hands, and the three picks. The screen
- * says what state the round is in; the duel draws it and plays the countdown and reveal.
- */
 export class RpsDuel {
   readonly element = el("section", "card rps");
   private readonly hint = el("p", "rps__hint");
@@ -51,7 +44,6 @@ export class RpsDuel {
   private readonly you: Side;
   private readonly them: Side;
   private readonly picks = new Map<Rps, HTMLButtonElement>();
-  /** Bumped to cancel a reveal that is still playing. */
   private run = 0;
 
   constructor({ you, them, themTag = "OPP", onPick }: RpsDuelOptions) {
@@ -78,12 +70,10 @@ export class RpsDuel {
     this.show(null, false);
   }
 
-  /** Stop any reveal that is still playing. */
   destroy(): void {
     this.run++;
   }
 
-  /** The other side's name, e.g. once an online opponent has joined. */
   setName(name: string): void {
     this.them.name.textContent = name;
   }
@@ -92,16 +82,11 @@ export class RpsDuel {
     this.hint.textContent = text;
   }
 
-  /** Whether the pick buttons can be used. While they can, they pulse to ask for a pick. */
   setEnabled(enabled: boolean): void {
     for (const b of this.picks.values()) b.disabled = !enabled;
     this.element.classList.toggle("rps--your-move", enabled);
   }
 
-  /**
-   * The round before the reveal: your pick if you have made one, and whether the other side has
-   * picked yet. Their pick stays hidden until `reveal`.
-   */
   show(mine: Rps | null, theirsReady: boolean): void {
     this.run++;
     this.clearResult();
@@ -118,10 +103,6 @@ export class RpsDuel {
     this.them.badge.textContent = theirsReady ? "READY" : "";
   }
 
-  /**
-   * Count down, show both hands and mark the winner. Resolves to false if it was cut short by
-   * `show` or `destroy`, so the caller knows not to carry on.
-   */
   async reveal(mine: Rps, theirs: Rps, outcome: RpsOutcome): Promise<boolean> {
     const id = ++this.run;
     const alive = () => id === this.run && this.element.isConnected;
@@ -181,7 +162,6 @@ export class RpsDuel {
     return { root, hand, glyph, badge, name: nameEl };
   }
 
-  /** Change the word in the middle, replaying its pop. */
   private setCall(text: string): void {
     this.call.textContent = text;
     this.call.classList.remove("rps__call--beat");

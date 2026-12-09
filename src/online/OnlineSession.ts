@@ -6,13 +6,11 @@ import type { Message } from "./protocol";
 
 export type Role = "host" | "guest";
 
-/** Where the room is: waiting for the other player, both here, turned away, or over. */
 export type Status = "waiting" | "connected" | "full" | "closed";
 
 export interface RpsState {
   mine: Rps | null;
   theirs: Rps | null;
-  /** Set once both have picked: who throws first, or null after a tie (pick again). */
   first: Side | null;
 }
 
@@ -35,11 +33,6 @@ export interface Outcome {
 
 const sideOf = (role: Role): Side => (role === "host" ? 0 : 1);
 
-/**
- * One player's end of an online room. It speaks the protocol over a `RoomLink` and keeps what the
- * screens need: who is here, the rock-paper-scissors picks, throw requests and outcomes, rematch.
- * The host is side 0 and the only one that rolls throw outcomes. No DOM, no Phaser.
- */
 export class OnlineSession {
   readonly localSide: Side;
   private _status: Status = "waiting";
@@ -49,11 +42,8 @@ export class OnlineSession {
   private rematchMine = false;
   private rematchTheirs = false;
 
-  /** Fires whenever status, opponent or the rock-paper-scissors state changes. */
   readonly changed = new Emitter();
-  /** Fires on both sides when the match starts, with who throws first. */
   readonly started = new Emitter<Side>();
-  /** Fires when both players have asked for a rematch. */
   readonly rematch = new Emitter();
 
   private readonly throwRequests = new Inbox<ThrowRequest>();
@@ -71,7 +61,6 @@ export class OnlineSession {
       link.onMessage((message, from) => this.receive(message, from)),
       link.onPeerLeave((peer) => this.peerLeft(peer)),
     );
-    // The guest introduces itself to whoever is in the room.
     if (role === "guest") {
       this.unsubscribe.push(
         link.onPeerJoin((peer) => link.send({ t: "hello", nickname: this.nickname }, peer)),
@@ -91,19 +80,15 @@ export class OnlineSession {
     return this._rps;
   }
 
-  // --- First throw ------------------------------------------------------
-
-  /** Pick rock, paper or scissors. After a tie this starts a new round. */
   pickRps(choice: Rps): void {
     if (this._status !== "connected" || this._rps.first !== null) return;
     this.restartAfterTie();
-    if (this._rps.mine !== null) return; // already picked, waiting for the other player
+    if (this._rps.mine !== null) return;
     this._rps = { ...this._rps, mine: choice };
     this.link.send({ t: "rps", choice }, this.opponent ?? undefined);
     this.settleRps();
   }
 
-  /** Host only, once the first throw is decided: tell the guest and start. */
   start(): void {
     const first = this._rps.first;
     if (this.role !== "host" || first === null || this._status !== "connected") return;
@@ -111,39 +96,29 @@ export class OnlineSession {
     this.started.emit(first);
   }
 
-  // --- Match ------------------------------------------------------------
-
-  /** Guest: ask the host to resolve a throw. */
   sendThrow(shot: Shot, aim: Aim): void {
     this.link.send({ t: "throw", shot, aim }, this.opponent ?? undefined);
   }
 
-  /** Host: tell the guest what happened to a throw (its own or the guest's). */
   sendOutcome(outcome: Outcome): void {
     this.link.send({ t: "outcome", ...outcome }, this.opponent ?? undefined);
   }
 
-  /** Host: the guest's next throw request. Rejects with `OpponentLeft`. */
   nextThrowRequest(): Promise<ThrowRequest> {
     return this.throwRequests.next();
   }
 
-  /** Guest: the next outcome from the host. Rejects with `OpponentLeft`. */
   nextOutcome(): Promise<Outcome> {
     return this.outcomes.next();
   }
 
-  /** The local thrower's second cup after a bounce hit. */
   sendPick(cup: number): void {
     this.link.send({ t: "pick", cup }, this.opponent ?? undefined);
   }
 
-  /** The other player's second cup after their bounce hit. Rejects with `OpponentLeft`. */
   nextPick(): Promise<number> {
     return this.picks.next();
   }
-
-  // --- After the match --------------------------------------------------
 
   requestRematch(): void {
     this.rematchMine = true;
@@ -156,8 +131,6 @@ export class OnlineSession {
     this.link.leave();
   }
 
-  // --- Incoming ---------------------------------------------------------
-
   private receive(message: Message, from: PeerId): void {
     if (message.t === "hello") return this.onHello(message.nickname, from);
     if (message.t === "welcome" && this.role === "guest")
@@ -167,7 +140,7 @@ export class OnlineSession {
       this.changed.emit();
       return;
     }
-    if (from !== this.opponent) return; // only the other player may talk to us from here on
+    if (from !== this.opponent) return;
 
     switch (message.t) {
       case "rps":
@@ -230,16 +203,13 @@ export class OnlineSession {
     if (notify) this.changed.emit();
   }
 
-  // --- Rock, paper, scissors -------------------------------------------
-
   private onRps(choice: Rps): void {
-    if (this._rps.first !== null) return; // already decided
+    if (this._rps.first !== null) return;
     this.restartAfterTie();
     this._rps = { ...this._rps, theirs: choice };
     this.settleRps();
   }
 
-  /** After a tie both picks are cleared as soon as someone picks again. */
   private restartAfterTie(): void {
     if (this._rps.first === null && this._rps.mine !== null && this._rps.theirs !== null) {
       this._rps = { mine: null, theirs: null, first: null };

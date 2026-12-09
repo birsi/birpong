@@ -61,7 +61,7 @@ describe("leaderboard", () => {
     add("1", "CPU hard");
     add("2", "Bob");
     add("3", "bob");
-    add("4"); // an older page that does not say who the opponent was
+    add("4");
     expect(topRows(board)[0]).toMatchObject({ played: 4, rival: { name: "bob", played: 2 } });
   });
 

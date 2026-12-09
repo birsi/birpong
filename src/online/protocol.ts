@@ -10,14 +10,14 @@ export const MAX_NICKNAME_LENGTH = 16;
  * the dice: it answers every throw with an `outcome`, which both sides then play and apply.
  */
 export type Message =
-  | { t: "hello"; nickname: string } // guest -> host
-  | { t: "welcome"; nickname: string } // host -> guest
-  | { t: "full" } // host -> a third peer
+  | { t: "hello"; nickname: string }
+  | { t: "welcome"; nickname: string }
+  | { t: "full" }
   | { t: "rps"; choice: Rps }
-  | { t: "start"; first: Side } // host -> guest
-  | { t: "throw"; shot: Shot; aim: Aim } // guest -> host
-  | { t: "outcome"; side: Side; shot: Shot; result: ThrowResult } // host -> guest
-  | { t: "pick"; cup: number } // the thrower's second cup after a bounce hit, either way
+  | { t: "start"; first: Side }
+  | { t: "throw"; shot: Shot; aim: Aim }
+  | { t: "outcome"; side: Side; shot: Shot; result: ThrowResult }
+  | { t: "pick"; cup: number }
   | { t: "rematch" };
 
 type Obj = Record<string, unknown>;
@@ -45,7 +45,6 @@ const isResult = (v: unknown): v is ThrowResult =>
   v.bounces.length <= MAX_BOUNCES &&
   v.bounces.every(isPoint);
 
-/** Shown instead of an opponent's name that is on the list of words that are not allowed. */
 export const HIDDEN_NAME = "Opponent";
 
 /**
@@ -58,7 +57,6 @@ const cleanName = (v: unknown): string | null => {
   return onWordlist(name) ? HIDDEN_NAME : name;
 };
 
-/** Check a message from the network; anything malformed is dropped (returns null). */
 export function parseMessage(raw: unknown): Message | null {
   if (!isObj(raw)) return null;
   switch (raw.t) {

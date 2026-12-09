@@ -59,7 +59,6 @@ describe("statsView", () => {
     const tip = v.rack[0]!;
     expect(tip).toMatchObject({ percent: 75, heat: 1 });
     expect(v.rack[4]).toMatchObject({ percent: 25 });
-    // The tip sits at the left of the pyramid, vertically centred.
     expect(tip.x).toBe(0);
     expect(tip.y).toBeCloseTo(0.5);
     expect(v.recent[0]).toMatchObject({

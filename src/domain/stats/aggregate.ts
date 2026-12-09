@@ -3,7 +3,6 @@ import type { MatchRecord, Totals } from "./types";
 
 const RECENT = 5;
 
-/** Totals over all saved matches, from the player's side. */
 export function aggregate(records: readonly MatchRecord[]): Totals {
   const sum = (pick: (r: MatchRecord) => number) => records.reduce((acc, r) => acc + pick(r), 0);
   const throws = sum((r) => r.you.throws);
