@@ -1,6 +1,7 @@
 import type { Rps, Shot, Side } from "../domain/engine";
 import type { Point } from "../domain/geometry";
 import type { Aim, Contact, ThrowResult } from "../domain/throw";
+import { onWordlist } from "../domain/wordlist";
 
 export const MAX_NICKNAME_LENGTH = 16;
 
@@ -44,8 +45,18 @@ const isResult = (v: unknown): v is ThrowResult =>
   v.bounces.length <= MAX_BOUNCES &&
   v.bounces.every(isPoint);
 
-const cleanName = (v: unknown): string | null =>
-  typeof v === "string" && v.trim() ? v.trim().slice(0, MAX_NICKNAME_LENGTH) : null;
+/** Shown instead of an opponent's name that is on the list of words that are not allowed. */
+export const HIDDEN_NAME = "Opponent";
+
+/**
+ * Trim and cap a nickname from the network. The other browser checked it when it was typed, but
+ * that check can be bypassed, so a name on the blocked-words list is replaced here.
+ */
+const cleanName = (v: unknown): string | null => {
+  if (typeof v !== "string" || !v.trim()) return null;
+  const name = v.trim().slice(0, MAX_NICKNAME_LENGTH);
+  return onWordlist(name) ? HIDDEN_NAME : name;
+};
 
 /** Check a message from the network; anything malformed is dropped (returns null). */
 export function parseMessage(raw: unknown): Message | null {

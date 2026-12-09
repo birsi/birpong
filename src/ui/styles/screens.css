@@ -144,6 +144,58 @@
   gap: 14px;
   padding: 24px;
 }
+/* The shared all-time leaderboard on the home screen. */
+.card--board {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px;
+}
+.table--board td:first-child {
+  width: 3ch;
+  color: var(--color-text-muted);
+}
+.table-scroll {
+  overflow-x: auto;
+}
+.table--board .rival {
+  white-space: nowrap;
+}
+.rival__count {
+  color: var(--color-text-muted);
+}
+.rival--under {
+  display: none;
+}
+/* Phones: the rival moves under the player's name and the win rate is left out (wins and losses
+   say the same), so the table fits without scrolling. */
+@media (max-width: 640px) {
+  .table--board .rival,
+  .table--board .rate {
+    display: none;
+  }
+  .table--board .rival--under {
+    display: block;
+    margin-top: 2px;
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--color-text);
+  }
+  .table--board th,
+  .table--board td {
+    padding: 10px 8px;
+  }
+}
+.table--board tr.is-me td {
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+}
+.fineprint {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
 .card--soon {
   opacity: 0.6;
 }

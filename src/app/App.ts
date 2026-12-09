@@ -6,6 +6,7 @@ import { MatchController } from "../match/MatchController";
 import { joinTrysteroRoom } from "../online/link";
 import { OnlineSession } from "../online/OnlineSession";
 import { generateRoomCode } from "../online/roomCode";
+import { HttpLeaderboardApi, type LeaderboardApi } from "../storage/LeaderboardApi";
 import { LocalProfileStore, type ProfileStore } from "../storage/ProfileStore";
 import { LocalStatsStore, type StatsStore } from "../storage/StatsStore";
 import { FirstThrowScreen } from "./screens/FirstThrowScreen";
@@ -32,6 +33,7 @@ export class App implements Navigator {
     private readonly root: HTMLElement,
     private readonly profile: ProfileStore = new LocalProfileStore(),
     private readonly store: StatsStore = new LocalStatsStore(),
+    private readonly leaderboard: LeaderboardApi = new HttpLeaderboardApi(),
   ) {
     this.home();
   }
@@ -42,7 +44,7 @@ export class App implements Navigator {
 
   private showHome(options: HomeOptions): void {
     this.leaveRoom();
-    this.show(() => new HomeScreen(this.root, this, this.profile, options));
+    this.show(() => new HomeScreen(this.root, this, this.profile, this.leaderboard, options));
   }
 
   firstThrow(level: CpuLevel): void {
@@ -131,6 +133,13 @@ export class App implements Navigator {
       opponent: driver.recordOpponent,
     });
     this.store.add(record);
+    // Each player's own browser reports their own result to the shared board.
+    void this.leaderboard.submit({
+      matchId: record.id,
+      name: driver.nickname,
+      won: record.result === "win",
+      opponent: record.opponent,
+    });
 
     const session = this.room?.session;
     // If the other player leaves while we look at the result, there is no rematch to wait for.

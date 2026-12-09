@@ -55,6 +55,13 @@ describe("parseMessage", () => {
     expect(parseMessage({ t: "start", first: 1 })).toEqual({ t: "start", first: 1 });
     expect(parseMessage({ t: "rematch" })).toEqual({ t: "rematch" });
   });
+  it("hides an opponent name that is on the blocked-words list", () => {
+    expect(parseMessage({ t: "welcome", nickname: "fuckface" })).toEqual({
+      t: "welcome",
+      nickname: "Opponent",
+    });
+  });
+
   it("truncates long nicknames", () => {
     const m = parseMessage({ t: "hello", nickname: "x".repeat(50) });
     expect(m && m.t === "hello" && m.nickname).toHaveLength(16);
