@@ -21,108 +21,46 @@
 
 ## 🎯 How to play
 
-Drag back from the ball and let go. **Direction** sets the aim, **pull length** sets the power. Pick an **air** shot or a **bounce** shot, sink the cups, and try for balls back.
+1. **Open [birpong.birsak.net](https://birpong.birsak.net)** and type your name (2 to 16 characters). There are no accounts and nothing to install.
+2. **Pick a mode:** solo against the CPU, or online against a friend.
+3. **Win rock, paper, scissors** to throw first.
+4. **Sink all ten of the other side's cups** before they sink yours.
 
-No account, no install: open the site, pick a name, play.
+### Throwing
 
-## ✨ Features
+- **Drag back from the ball** and let go. The direction sets the aim; how far you pull sets the power. A dotted line and a ring show where the ball will land.
+- **Air shot:** straight into a cup, removes 1 cup.
+- **Bounce shot:** off the table into a cup, removes 2. Harder to land: the power has to sit in the marked window on the power bar, or the ball dies on the table or flies over the rack.
+- **After a bounce hit,** click the second cup you want gone.
+- **Hit with both balls** and you get them back for another round (once per turn).
 
-|                             |                                                                                                      |
-| --------------------------- | ---------------------------------------------------------------------------------------------------- |
-| 🤖 **Solo**                 | Play the CPU on easy, medium or hard. It throws through the same model you do.                       |
-| 🌐 **Online 1 v 1**         | Share a 4-character room code or invite link. No game server: browsers connect directly over WebRTC. |
-| 📊 **Stats**                | Hit rate, streaks, balls back, where your hits land, recent matches. Kept in your browser.           |
-| 🗂️ **Records per opponent** | How you have done against each CPU level and each online player.                                     |
-| 🏆 **Almost all-time high** | A shared board of the most wins on the site, with losses and each player's most played opponent.     |
-| 🙅 **Clean names**          | Names with swear words or slurs are turned away, in the browser and again on the server.             |
+### 🤖 Solo
 
-The "almost" is honest: the board lives in a cache, not a database. It carries over between deploys, but it can get wiped now and then.
+Choose easy, medium or hard and press **Start match**. The CPU throws through the same throw model you do, so it misses, rattles out and gets lucky too.
+
+### 🌐 Online with a friend
+
+1. Press **Create room**. You get a 4-character code and an invite link.
+2. Send your friend the link with **Copy invite link**, or tell them the code to type under **Join**.
+3. You both pick rock, paper, scissors in the lobby, then the host presses **Start match**.
+4. After the match, both press **Rematch** for another round in the same room.
+
+Browsers connect directly to each other: there is no game server, and some strict company or school networks block that kind of connection.
+
+### 📊 Stats and leaderboards
+
+- **Stats** (button next to your name): your hit rate, streaks, balls back, where your hits land and recent matches. **Records** shows how you have done against each CPU level and each online player. All of it is kept in your browser, so clearing site data clears it.
+- **Almost all-time high** on the home screen: the most wins by everyone who plays on the site, with losses and each player's most played opponent. Every finished match counts. It is "almost" because the board lives in a cache and can get wiped now and then.
 
 ## 📏 Rules
 
 Table 240 x 60 cm, 10 cups per side in a 4-3-2-1 pyramid, 2 balls per turn.
 
-- 🎯 An **air** shot that hits removes 1 cup. A **bounce** shot that hits removes 2.
-- 🔁 **Balls back:** if both balls of a turn hit, you throw both again (once per turn).
-- 🔺 **Re-rack** at 6, 3 or 1 cups left.
-- ⚡ **Last chance:** if the side that threw first clears the rack, the other side gets one last turn. If that clears the rack too, **sudden death** decides.
-- ✊ The first throw is decided by rock, paper, scissors.
+- 🔺 **Re-rack:** at 6, 3 or 1 cups left, the cups are pushed back into a pyramid.
+- ⚡ **Last chance:** if the side that threw first clears the rack, the other side gets one last turn.
+- 💀 **Sudden death:** if that last turn clears the rack too, both sides get 3 fresh cups and play it out.
 
-The full rules, project decisions and open questions are in [`docs/SPEC.md`](docs/SPEC.md). The screen designs are in [`docs/design/`](docs/design/).
-
-## 🚀 Getting started
-
-Requires Node.js 22 or newer.
-
-```sh
-npm install
-npm run dev       # play in the browser; also serves the leaderboard API (kept in memory)
-```
-
-| Command          | What it does                        |
-| ---------------- | ----------------------------------- |
-| `npm run dev`    | Dev server with the leaderboard API |
-| `npm run check`  | Typecheck, lint and tests           |
-| `npm test`       | Tests only                          |
-| `npm run format` | Prettier                            |
-| `npm run build`  | Production bundle                   |
-
-## 🧱 Stack
-
-- **[TypeScript](https://www.typescriptlang.org)**, **[Vite](https://vite.dev)** and **[Vitest](https://vitest.dev)**
-- **[Phaser 4](https://phaser.io)** draws the table scene
-- **[Trystero](https://github.com/dmotz/trystero)** connects online players over WebRTC
-- **[Vercel](https://vercel.com)** hosts the site; one Vercel Function keeps the leaderboard in Vercel's Runtime Cache
-- **[obscenity](https://github.com/jo3-l/obscenity)** checks names for swear words
-
-The rules engine and throw model run without a browser. Throw outcomes come from a seeded model, not simulated physics, so the same seed always replays the same match.
-
-## 🗺️ Project layout
-
-```
-api/                 Vercel Function for the leaderboard
-docs/
-  SPEC.md            rules, modes, screens, open decisions
-  design/            static HTML screens, PNG renders, colour tokens
-src/
-  domain/            pure game logic: no DOM, no Phaser scene
-    engine/          rules state machine (rps, throw, turn, sudden death)
-    throw/           aim, scatter, cup rim and ricochet model, seeded RNG
-    cpu/             CPU opponent: target, shot and aim per level
-    stats/           per-match summary and totals
-    leaderboard/     shared board: counting results, ranking
-  storage/           localStorage stores and the leaderboard client
-  online/            room protocol, Trystero link, OnlineSession (no DOM)
-  app/               screen manager and screens
-  game/              Phaser: TableScene and its parts
-  match/             MatchController wires domain, game and UI
-  ui/                DOM components and styles
-```
-
-Dependencies point one way: `domain` ← `game` and `ui` ← `match` ← `main.ts`. The engine is a deterministic state machine that knows nothing about rendering or networking; solo, online and stats all run on it.
-
-## ☁️ Deploy
-
-The game is a static Vite build plus one Vercel Function, so it deploys to Vercel as is: import the repository (build command `npm run build`, output `dist`, both set in `vercel.json`) or run `vercel` from the project folder. No environment variables are needed.
-
-It is live at **[birpong.birsak.net](https://birpong.birsak.net)**. Every merge to `main` deploys to production; for a manual deploy, run `vercel --prod`.
-
-<details>
-<summary>How the leaderboard is stored</summary>
-
-The board lives in Vercel's Runtime Cache under a fixed key (`board:v1`), so it carries over between deploys. It expires 90 days after the last saved result, and the cache may evict it sooner. Preview deploys keep their own board. If the stored shape changes, bump the key's version so the new code starts a fresh board.
-
-</details>
-
-## 🛣️ Roadmap
-
-- [x] Rules engine with tests
-- [x] Table rendering and the drag throw, on Phaser 4
-- [x] CPU opponent, three levels
-- [x] Local stats
-- [x] Online rooms
-- [x] Records per opponent
-- [x] Almost all-time high leaderboard
+The full rules and project decisions are in [`docs/SPEC.md`](docs/SPEC.md).
 
 ## 📄 License
 
