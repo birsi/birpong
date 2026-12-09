@@ -48,7 +48,6 @@ class MemoryPeer {
     hub: MemoryHub,
   ) {
     this.link = {
-      selfId: id,
       send: (message, to) => hub.deliver(id, message, to),
       onMessage: (handler) => this.messages.on(({ message, from }) => handler(message, from)),
       onPeerJoin: (handler) => this.joins.on(handler),

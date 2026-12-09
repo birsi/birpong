@@ -331,7 +331,15 @@ export class HomeScreen implements Screen {
       card.append(scroll);
     }
 
-    const since = view ? ` Current one started ${new Date(view.since).toLocaleDateString()}.` : "";
+    // European day.month.year (09.12.2026), whatever the browser's locale.
+    const started = view
+      ? new Date(view.since).toLocaleDateString("de-AT", {
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+        })
+      : "";
+    const since = view ? ` Current one started ${started}.` : "";
     card.append(
       el("p", "fineprint", `Ephemeral: kept in a cache, so it can get wiped now and then.${since}`),
     );
