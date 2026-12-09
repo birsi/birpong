@@ -16,3 +16,24 @@ export function button(className: string, text: string, onClick: () => void): HT
   element.addEventListener("click", onClick);
   return element;
 }
+
+/**
+ * Fill `element` with one span per letter so each can run its own animation, staggered by its
+ * position (`--i`). The element keeps the whole text as its accessible name.
+ */
+export function splitLetters<T extends HTMLElement>(
+  element: T,
+  text: string,
+  letterClass: string,
+): T {
+  element.ariaLabel = text;
+  element.replaceChildren(
+    ...[...text].map((char, i) => {
+      const letter = el("span", letterClass, char);
+      letter.ariaHidden = "true";
+      letter.style.setProperty("--i", String(i));
+      return letter;
+    }),
+  );
+  return element;
+}

@@ -12,7 +12,8 @@ Throw by dragging back from the ball and letting go: direction sets the aim, pul
 - **Online** 1 v 1 in a room joined by a 4-character code or invite link. No account needed, no game server: players connect directly with WebRTC.
 - **Guest stats** stored on your device: hit rate, streaks, balls back, hits per rack position, recent matches.
 - **Records per opponent** as a local leaderboard.
-- No accounts: you choose a name before you play, and nothing is stored on a server.
+- **Almost all-time high** leaderboard on the home screen: most wins by everyone who plays on the site. It is ephemeral: it carries over between deploys, but lives in a cache that can drop it.
+- No accounts: you choose a name before you play. Apart from the almost all-time high board, everything stays in your browser.
 
 ## Rules
 
@@ -31,7 +32,7 @@ Requires Node.js 20 or newer.
 
 ```sh
 npm install
-npm run dev            # play against the CPU in the browser
+npm run dev            # play in the browser; also serves the leaderboard API from api/ (kept in memory)
 npm run check          # typecheck + lint + tests
 npm test               # tests only
 npm run format         # Prettier
@@ -57,6 +58,7 @@ src/
   storage/           localStorage stores (matches, nickname) behind interfaces
   online/            room protocol, Trystero link, OnlineSession (no DOM)
   app/               screen manager and screens (home, first throw, lobby, result, stats)
+api/                 Vercel Function for the almost all-time high leaderboard
   game/              Phaser: TableScene composes parts/ (backdrop, cups, aim, ball flight, drag)
   match/             MatchController wires domain, game and UI; drivers supply throw outcomes (CPU or online)
   ui/                DOM components and styles
@@ -69,7 +71,7 @@ solo, online and stats will all run on it. Throw outcomes come from a seeded mod
 
 ## Deploy
 
-The game is a static Vite build, so it deploys to Vercel as is: import the repository in Vercel (build command `npm run build`, output `dist`, both detected automatically and set in `vercel.json`) or run `vercel` from the project folder. Online rooms need no environment variables or backend; the site only has to be served over HTTPS, which Vercel does. Invite links use the site's own address.
+The game is a static Vite build plus one Vercel Function, `api/leaderboard.ts`, so it deploys to Vercel as is: import the repository in Vercel (build command `npm run build`, output `dist`, both detected automatically and set in `vercel.json`) or run `vercel` from the project folder. No environment variables are needed. The leaderboard keeps its data in Vercel's Runtime Cache under a fixed key, so it carries over between deploys; it expires 90 days after the last result, and the cache may evict it sooner. Online rooms need no backend; the site only has to be served over HTTPS, which Vercel does. Invite links use the site's own address.
 
 The game is live at https://birpong.birsak.net (Vercel project `birpong`, connected to this repository, so every merge to `main` deploys to production). For a manual deploy, run `vercel --prod` from the project folder.
 

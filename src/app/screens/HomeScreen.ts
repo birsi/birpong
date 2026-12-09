@@ -1,10 +1,12 @@
 import { CPU_LEVELS, type CpuLevel } from "../../domain/cpu";
 import { levelLabel } from "../../match/narration";
 import { isRoomCode, normalizeRoomCode } from "../../online/roomCode";
+import { nameKey } from "../../domain/nickname";
+import type { LeaderboardApi, LeaderboardView } from "../../storage/LeaderboardApi";
 import { MAX_NICKNAME, checkNickname, type ProfileStore } from "../../storage/ProfileStore";
 import { RULES_URL } from "../../ui/components/MatchPage";
 import { createTableHero } from "../../ui/components/TableHero";
-import { button, el } from "../../ui/dom";
+import { button, el, splitLetters } from "../../ui/dom";
 import type { Navigator, Screen } from "../types";
 
 const DEFAULT_LEVEL: CpuLevel = "medium";
@@ -16,16 +18,26 @@ export interface HomeOptions {
   invite?: string;
 }
 
-/** The big title, one span per letter so each can run its own colour animation. */
+/**
+ * The big title. Hovering it starts a colour ripple; once the cursor leaves, each letter finishes the
+ * cycle it is in and settles back to white instead of snapping.
+ */
 function heroTitle(text: string): HTMLHeadingElement {
-  const title = el("h1", "display display--hero");
-  title.ariaLabel = text;
-  [...text].forEach((char, i) => {
-    const letter = el("span", "hero__letter", char);
-    letter.ariaHidden = "true";
-    letter.style.setProperty("--i", String(i));
-    title.append(letter);
+  const title = splitLetters(el("h1", "display display--hero"), text, "hero__letter");
+  const letters = [...title.children] as HTMLElement[];
+  let hovered = false;
+  title.addEventListener("mouseenter", () => {
+    hovered = true;
+    for (const letter of letters) letter.classList.add("hero__letter--rippling");
   });
+  title.addEventListener("mouseleave", () => {
+    hovered = false;
+  });
+  for (const letter of letters) {
+    letter.addEventListener("animationiteration", () => {
+      if (!hovered) letter.classList.remove("hero__letter--rippling");
+    });
+  }
   return title;
 }
 
@@ -46,11 +58,14 @@ export class HomeScreen implements Screen {
   /** Set once the player has tried to go on, or typed, without a valid name: errors show then. */
   private attempted = false;
   private updateJoin: () => void = () => {};
+  private readonly board = el("section", "card card--board");
+  private destroyed = false;
 
   constructor(
     root: HTMLElement,
     private readonly nav: Navigator,
     private readonly profile: ProfileStore,
+    private readonly leaderboard: LeaderboardApi,
     options: HomeOptions = {},
   ) {
     this.inviteButton = options.invite
@@ -66,14 +81,23 @@ export class HomeScreen implements Screen {
       banner.setAttribute("role", "status");
       page.append(banner);
     }
-    page.append(heroTitle("BIRPONG"), createTableHero(), this.profileCard(), this.modes());
+    page.append(
+      heroTitle("BIRPONG"),
+      createTableHero(),
+      this.profileCard(),
+      this.modes(),
+      this.board,
+    );
     root.replaceChildren(page);
     this.renderLevels();
     this.refresh();
+    this.loadBoard();
     if (!this.profile.nickname()) this.nameInput.focus();
   }
 
-  destroy(): void {}
+  destroy(): void {
+    this.destroyed = true;
+  }
 
   // --- Name ---------------------------------------------------------------
 
@@ -234,6 +258,83 @@ export class HomeScreen implements Screen {
       button("btn btn--primary btn--block", "CREATE ROOM", () => this.nav.createRoom()),
     );
     return card;
+  }
+
+  // --- Leaderboard --------------------------------------------------------
+
+  private loadBoard(): void {
+    this.renderBoard(undefined);
+    void this.leaderboard.load().then((view) => {
+      if (!this.destroyed) this.renderBoard(view);
+    });
+  }
+
+  /** `undefined` while loading, `null` when the board cannot be reached. */
+  private renderBoard(view: LeaderboardView | null | undefined): void {
+    const card = this.board;
+    card.replaceChildren(
+      el("h2", "display", "ALMOST ALL-TIME HIGH"),
+      el("p", "muted", "Most wins, solo and online, and who each player meets most."),
+    );
+
+    if (view === undefined) {
+      card.append(el("p", "muted", "Loading…"));
+    } else if (view === null) {
+      card.append(el("p", "muted", "The leaderboard cannot be reached right now."));
+    } else if (view.rows.length === 0) {
+      card.append(el("p", "muted", "No wins yet. Win a match and your name goes up here."));
+    } else {
+      const me = this.profile.nickname();
+      const table = el("table", "table table--board");
+      const head = el("tr");
+      for (const [h, cls] of [
+        ["#", "num"],
+        ["Player", ""],
+        ["Wins", "num"],
+        ["Losses", "num"],
+        ["Win rate", "num rate"],
+        ["Most played vs", "rival"],
+      ] as const) {
+        head.append(el("th", cls || undefined, h));
+      }
+      const thead = el("thead");
+      thead.append(head);
+      const body = el("tbody");
+      view.rows.forEach((row, i) => {
+        const tr = el("tr");
+        // The rival shows in its own column on wide screens and under the name on phones.
+        const rivalText = () => {
+          if (!row.rival) return ["–"];
+          return [row.rival.name, el("span", "rival__count", ` · ${row.rival.played}`)];
+        };
+        const rival = el("td", "rival");
+        rival.append(...rivalText());
+        const player = el("td", "who__name");
+        const under = el("span", "rival--under");
+        if (row.rival) under.append("vs ", ...rivalText());
+        player.append(row.name, under);
+        if (me && nameKey(me) === nameKey(row.name)) tr.classList.add("is-me");
+        tr.append(
+          el("td", "num", String(i + 1)),
+          player,
+          el("td", "num win", String(row.won)),
+          el("td", "num loss", String(row.lost)),
+          el("td", "num rate", `${Math.round((row.won / row.played) * 100)}%`),
+          rival,
+        );
+        body.append(tr);
+      });
+      table.append(thead, body);
+      // Six columns do not fit a phone; the table scrolls sideways instead of squeezing.
+      const scroll = el("div", "table-scroll");
+      scroll.append(table);
+      card.append(scroll);
+    }
+
+    const since = view ? ` Current one started ${new Date(view.since).toLocaleDateString()}.` : "";
+    card.append(
+      el("p", "fineprint", `Ephemeral: kept in a cache, so it can get wiped now and then.${since}`),
+    );
   }
 
   private renderLevels(): void {

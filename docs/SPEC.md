@@ -67,7 +67,7 @@ Where a ball lands decides what it does. Distances are measured from the cup cen
 | Team size                     | 1 v 1; the one player throws both balls. The source rules are 2 v 2.                              |
 | Time limit                    | Dropped. Matches have no clock; the lobby design no longer shows one.                             |
 | Accounts                      | None. Players have a nickname, which they must choose before playing (no anonymous guests).        |
-| Stats and leaderboard         | Stored only in the player's own browser. Nothing is stored on a server.                           |
+| Stats and leaderboard         | Stats and the per-opponent records stay in the player's own browser. The only server-side data is the almost all-time high board (see "Almost all-time high"). |
 
 ### Not applicable in a digital game
 
@@ -78,7 +78,7 @@ Physical fouls from the source (touching the table, knocking over own cups, spec
 - Solo: one human against a CPU, on three levels (easy, medium, hard).
 - Online: 1 v 1 in a room joined by a 4-character code or an invite link (`?r=CODE`). No account needed, only a nickname. The room creator is host and plays the left end; the guest plays the right end. Both players pick rock, paper, scissors in the lobby; the host presses Start once the first throw is decided. The rules are the same as in solo.
 
-Out of scope: accounts and sign-in, syncing across devices, any server-side storage of stats, a global or shared leaderboard, public matchmaking, local hot-seat, true 2 v 2 with four seats, phone portrait layout.
+Out of scope: accounts and sign-in, syncing across devices, server-side storage of stats (beyond the ephemeral all-time high board), a persistent global leaderboard, public matchmaking, local hot-seat, true 2 v 2 with four seats, phone portrait layout.
 
 ### CPU opponent
 
@@ -142,6 +142,25 @@ Records per opponent, computed from the matches saved on the device. It is the "
 - CPU levels come first, from easy to hard. Online opponents follow, the ones played most often first, then by wins, then by name.
 - Online opponents are matched by nickname, ignoring case and surrounding spaces, and shown with their latest spelling. An online player who is called "CPU easy" is a separate row from the CPU.
 - With no matches the tab says so. Because nothing leaves the device, the list only ever contains opponents this browser has played; it is not a ranking of players.
+
+### Almost all-time high
+
+A shared leaderboard on the home screen, below the modes: the ten players with the most wins on this site, solo and online together.
+
+- Each player's own browser reports their result after a match (`POST /api/leaderboard` with the match id, nickname and win or loss). A resent match id is not counted twice. Names are matched ignoring case and surrounding spaces, shown in their latest spelling.
+- Ranked by wins, then win rate, then fewer matches, then name. Players without a win are not listed. The player's own row is highlighted.
+- Ephemeral by design: the board lives in Vercel's Runtime Cache, not a database. It carries over between deploys (fixed key `board:v1`; bump the version if the stored shape changes), expires 90 days after the last saved result, and the cache may evict it sooner. Preview deploys have their own board. The fine print under the table says so. Two results at the same moment can overwrite each other; accepted.
+- Results are reported by the browser, so a determined cheater can fake them. Accepted, as for online rooms.
+
+### Name moderation
+
+Nicknames may not contain swear words or slurs. The check is a wordlist, no AI and no external service: English only, from the `obscenity` package (which also catches leetspeak like "sh1t"); see `src/domain/wordlist.ts`. It is part of the name rules (`checkNickname`), so it runs:
+
+- in the browser while the name is typed, so a blocked name locks the screen like any invalid name;
+- on the server before a result is counted on the board, since the browser check can be bypassed;
+- on an online opponent's name when it arrives; a blocked name is shown as "Opponent".
+
+A wordlist misses subtle abuse, new spellings and other languages such as German. That is accepted.
 
 ## Screens
 
