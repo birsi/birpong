@@ -2,7 +2,7 @@
 
 Birpong is an online, playable beer pong game for the browser: 2D, bird's-eye view, minimal and slightly retro. It is built in iterations. This file records what has been decided, what the design shows, and what is still open.
 
-Status: all six planned iterations are built (rules engine, table and drag throw, solo CPU on three levels, local stats, online rooms, local leaderboard). The game is on `main` and deployed on Vercel at https://birpong.birsak.net (production; merges to `main` redeploy). What is left is in "Open decisions". There are no accounts and none are planned: everything a player has lives in their own browser.
+Status: all six planned iterations are built (rules engine, table and drag throw, solo CPU on three levels, local stats, online rooms, local leaderboard), plus the shared almost all-time high board. The game is on `main` and deployed on Vercel at https://birpong.birsak.net (production; merges to `main` redeploy). What is left is in "Open decisions". There are no accounts and none are planned: stats and the name live in the player's own browser; only finished results go to the shared board.
 
 ## Sources
 

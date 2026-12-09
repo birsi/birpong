@@ -192,9 +192,6 @@
   line-height: 1.5;
   color: var(--color-text-muted);
 }
-.card--soon {
-  opacity: 0.6;
-}
 .hero__table {
   display: block;
   width: 100%;

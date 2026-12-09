@@ -1,8 +1,6 @@
 import { checkNickname, type NameCheck } from "../domain/nickname";
 import { safeStorage } from "./safeStorage";
 
-export { MAX_NICKNAME, MIN_NICKNAME, checkNickname, type NameCheck } from "../domain/nickname";
-
 const KEY = "birpong.profile";
 
 export interface ProfileStore {

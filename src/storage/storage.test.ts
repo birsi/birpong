@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { MatchRecord } from "../domain/stats";
 import { FakeStorage } from "./FakeStorage";
 import { LocalStatsStore, MAX_RECORDS, MemoryStatsStore } from "./StatsStore";
-import { checkNickname, LocalProfileStore, MAX_NICKNAME } from "./ProfileStore";
+import { checkNickname, MAX_NICKNAME } from "../domain/nickname";
+import { LocalProfileStore } from "./ProfileStore";
 
 describe("checkNickname", () => {
   it("accepts a real name and tidies it", () => {
