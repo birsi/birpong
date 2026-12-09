@@ -14,7 +14,6 @@ import {
 
 const tick = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
-/** A host and a guest in one in-memory room, already introduced to each other. */
 async function room() {
   const hub = new MemoryHub();
   const host = new OnlineSession(hub.join("host"), "host", "ann");
@@ -33,7 +32,7 @@ describe("room codes", () => {
   });
   it("normalises what people type", () => {
     expect(normalizeRoomCode(" k7-qm ")).toBe("K7QM");
-    expect(normalizeRoomCode("0o1i")).toBe(""); // look-alikes are not part of the alphabet
+    expect(normalizeRoomCode("0o1i")).toBe("");
     expect(normalizeRoomCode("abcdefgh")).toBe("ABCD");
     expect(isRoomCode("K7Q")).toBe(false);
   });
@@ -128,7 +127,7 @@ describe("rock, paper, scissors", () => {
     await tick();
     expect(host.rps.first).toBe(0);
     expect(guest.rps.first).toBe(0);
-    guest.pickRps("paper"); // already decided: ignored
+    guest.pickRps("paper");
     expect(guest.rps.mine).toBe("scissors");
   });
 
@@ -159,11 +158,11 @@ describe("rock, paper, scissors", () => {
     const seen: Side[] = [];
     host.started.on((first) => seen.push(first));
     guest.started.on((first) => seen.push(first));
-    host.start(); // not decided yet: nothing happens
+    host.start();
     host.pickRps("rock");
     guest.pickRps("scissors");
     await tick();
-    guest.start(); // only the host may start
+    guest.start();
     host.start();
     await tick();
     expect(seen).toEqual([0, 0]);
@@ -185,7 +184,6 @@ describe("playing a match over the link", () => {
 
       let outcome: { side: Side; shot: typeof shot; result: ThrowResult };
       if (side === 0) {
-        // The host throws: it rolls and tells the guest.
         const result = resolveThrow(
           BALL_START[0],
           aim,
@@ -197,7 +195,6 @@ describe("playing a match over the link", () => {
         outcome = { side, shot, result };
         host.sendOutcome(outcome);
       } else {
-        // The guest asks; the host rolls and answers.
         guest.sendThrow(shot, aim);
         const request = await host.nextThrowRequest();
         expect(request.shot).toBe(shot);

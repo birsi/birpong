@@ -1,14 +1,11 @@
 import type { BoardResult, BoardRow } from "../domain/leaderboard";
 
 export interface LeaderboardView {
-  /** ISO date the board started (it starts over with every deploy). */
   since: string;
   rows: BoardRow[];
 }
 
-/** The shared (almost) all-time leaderboard. */
 export interface LeaderboardApi {
-  /** The current top of the board, or null when it cannot be reached. */
   load(): Promise<LeaderboardView | null>;
   /** Count a finished match. Failures are swallowed: the board is a bonus, not part of the game. */
   submit(result: BoardResult): Promise<void>;
@@ -36,7 +33,6 @@ const looksLikeView = (value: unknown): value is LeaderboardView => {
   );
 };
 
-/** Talks to the API routes in `api/` on the same site. */
 export class HttpLeaderboardApi implements LeaderboardApi {
   async load(): Promise<LeaderboardView | null> {
     const res = await call("/api/leaderboard");
@@ -50,7 +46,6 @@ export class HttpLeaderboardApi implements LeaderboardApi {
   }
 }
 
-/** No server: an empty board. Used in tests. */
 export class OfflineLeaderboardApi implements LeaderboardApi {
   async load(): Promise<LeaderboardView | null> {
     return null;

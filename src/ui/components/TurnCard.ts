@@ -1,7 +1,6 @@
 import type { TurnView } from "../../match/viewModels";
 import { el } from "../dom";
 
-/** Whose turn it is, the state of the two balls, and a line of advice or news. */
 export class TurnCard {
   readonly root = el("section", "card card--turn");
 

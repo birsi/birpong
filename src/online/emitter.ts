@@ -1,4 +1,3 @@
-/** A minimal event source: `on` returns the function that unsubscribes. */
 export class Emitter<T = void> {
   private readonly handlers = new Set<(value: T) => void>();
 
@@ -12,7 +11,6 @@ export class Emitter<T = void> {
   }
 }
 
-/** Values pushed by the network, consumed in order by `next()`; closing rejects waiting readers. */
 export class Inbox<T> {
   private readonly queue: T[] = [];
   private readonly waiting: { resolve: (v: T) => void; reject: (e: Error) => void }[] = [];

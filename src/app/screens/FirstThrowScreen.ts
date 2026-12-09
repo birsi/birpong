@@ -6,10 +6,8 @@ import { RPS_CHOICES, RpsDuel } from "../../ui/components/RpsDuel";
 import { button, el } from "../../ui/dom";
 import type { Navigator, Screen } from "../types";
 
-/** How long the CPU "thinks" before the countdown starts. */
 const CPU_THINK_MS = 700;
 
-/** Rock, paper, scissors against the CPU, best of one; a tie is replayed. */
 export class FirstThrowScreen implements Screen {
   private readonly rng = createRng(Date.now());
   private readonly duel: RpsDuel;

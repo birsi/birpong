@@ -11,7 +11,6 @@ const emptySummary = (): SideSummary => ({
   rackHits: Array.from({ length: CUPS_PER_SIDE }, () => 0),
 });
 
-/** What `side` did, derived from the throw log. */
 export function summarizeSide(log: readonly ThrowRecord[], side: Side): SideSummary {
   const summary = emptySummary();
   const throwsPerTurn = new Map<number, number>();
@@ -38,7 +37,6 @@ export function summarizeSide(log: readonly ThrowRecord[], side: Side): SideSumm
   return summary;
 }
 
-/** A finished solo match as a record; `human` is the side the player had. */
 export function summarizeMatch(state: State, human: Side, meta: MatchMeta): MatchRecord {
   if (state.phase !== "over" || state.winner === null) throw new Error("match is not over");
   const opponent: Side = human === 0 ? 1 : 0;

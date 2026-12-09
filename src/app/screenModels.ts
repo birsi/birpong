@@ -4,8 +4,6 @@ import type { MatchRecord, OpponentRecord, SideSummary, Totals } from "../domain
 const percent = (part: number, whole: number): string =>
   whole ? `${Math.round((part / whole) * 100)}%` : "–";
 
-// --- Result screen -----------------------------------------------------
-
 export interface ResultRow {
   label: string;
   you: string;
@@ -15,7 +13,6 @@ export interface ResultRow {
 export interface ResultView {
   title: string;
   won: boolean;
-  /** Cups sunk by you and by the opponent. */
   score: string;
   rows: ResultRow[];
 }
@@ -43,8 +40,6 @@ export function resultView(record: MatchRecord): ResultView {
   };
 }
 
-// --- Stats screen ------------------------------------------------------
-
 export interface Tile {
   label: string;
   value: string;
@@ -52,12 +47,9 @@ export interface Tile {
 
 export interface RackCup {
   slot: number;
-  /** Share of your hits in percent, rounded. */
   percent: number;
-  /** 0 to 1 within the pyramid, for placing the cup. */
   x: number;
   y: number;
-  /** 0 to 1: how hot this cup is compared with the hottest one. */
   heat: number;
 }
 
@@ -80,7 +72,6 @@ export interface StatsView {
 const formatDate = (iso: string): string =>
   new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
 
-/** The opponent's rack as seen from your end: the tip points toward you, on the left. */
 function rackLayout(share: readonly number[]): RackCup[] {
   const points = Array.from({ length: CUPS_PER_SIDE }, (_, slot) => slotPosition(1, slot));
   const xs = points.map((p) => p.x);
@@ -121,8 +112,6 @@ export function statsView(totals: Totals): StatsView {
   };
 }
 
-// --- Records (local leaderboard) ---------------------------------------
-
 export interface RecordsRow {
   opponent: string;
   mode: string;
@@ -130,7 +119,6 @@ export interface RecordsRow {
   won: number;
   lost: number;
   winRate: string;
-  /** 0 to 1, for the bar. */
   winShare: number;
   lastPlayed: string;
 }

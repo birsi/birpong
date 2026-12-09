@@ -3,7 +3,8 @@ import { levelLabel } from "../../match/narration";
 import { isRoomCode, normalizeRoomCode } from "../../online/roomCode";
 import { nameKey } from "../../domain/nickname";
 import type { LeaderboardApi, LeaderboardView } from "../../storage/LeaderboardApi";
-import { MAX_NICKNAME, checkNickname, type ProfileStore } from "../../storage/ProfileStore";
+import { MAX_NICKNAME, checkNickname } from "../../domain/nickname";
+import type { ProfileStore } from "../../storage/ProfileStore";
 import { RULES_URL } from "../../ui/components/MatchPage";
 import { createTableHero } from "../../ui/components/TableHero";
 import { button, el, splitLetters } from "../../ui/dom";
@@ -12,9 +13,7 @@ import type { Navigator, Screen } from "../types";
 const DEFAULT_LEVEL: CpuLevel = "medium";
 
 export interface HomeOptions {
-  /** Why the player is back here, e.g. a room that ended. */
   notice?: string;
-  /** A room code from an invite link, waiting for the player to pick a name. */
   invite?: string;
 }
 
@@ -41,21 +40,15 @@ function heroTitle(text: string): HTMLHeadingElement {
   return title;
 }
 
-/**
- * The start screen. A name comes first: nothing else can be used until the player has chosen one,
- * so nobody ends up playing as a nameless guest.
- */
 export class HomeScreen implements Screen {
   private level: CpuLevel = DEFAULT_LEVEL;
   private readonly levelButtons = new Map<CpuLevel, HTMLButtonElement>();
-  /** The cards that need a name. */
   private readonly lockedCards: HTMLElement[] = [];
   private readonly nameCard = el("section", "card card--profile");
   private readonly nameLabel = el("span", "label");
   private readonly nameInput = el("input", "field field--name");
   private readonly nameHint = el("p", "hint");
   private readonly inviteButton: HTMLButtonElement | null;
-  /** Set once the player has tried to go on, or typed, without a valid name: errors show then. */
   private attempted = false;
   private updateJoin: () => void = () => {};
   private readonly board = el("section", "card card--board");
@@ -99,16 +92,13 @@ export class HomeScreen implements Screen {
     this.destroyed = true;
   }
 
-  // --- Name ---------------------------------------------------------------
-
   private profileCard(): HTMLElement {
     const input = this.nameInput;
     input.value = this.profile.nickname() ?? "";
-    input.maxLength = MAX_NICKNAME + 4; // spaces are collapsed before the length check
+    input.maxLength = MAX_NICKNAME + 4;
     input.placeholder = "Your name";
     input.autocomplete = "username";
     input.ariaLabel = "Your name";
-    // Valid names are saved as you type, which unlocks the rest of the screen.
     input.addEventListener("input", () => {
       this.attempted = true;
       this.profile.setNickname(input.value);
@@ -142,7 +132,6 @@ export class HomeScreen implements Screen {
     return checkNickname(this.nameInput.value).ok;
   }
 
-  /** The player tried to go on without a name: say so and put the cursor in the name field. */
   private demandName(): void {
     this.attempted = true;
     this.refresh();
@@ -152,7 +141,6 @@ export class HomeScreen implements Screen {
     this.nameCard.classList.add("card--shake");
   }
 
-  /** Show the name state and mark the cards that need a name as locked. */
   private refresh(): void {
     const typed = checkNickname(this.nameInput.value);
     const named = this.named;
@@ -173,8 +161,6 @@ export class HomeScreen implements Screen {
     for (const card of this.lockedCards) card.classList.toggle("card--locked", !named);
     this.updateJoin();
   }
-
-  // --- Modes --------------------------------------------------------------
 
   private modes(): HTMLElement {
     const row = el("div", "grid grid--2");
@@ -237,7 +223,6 @@ export class HomeScreen implements Screen {
       if (isRoomCode(code.value)) this.nav.joinRoom(code.value);
     };
     this.updateJoin = () => {
-      // Without a name the button stays clickable so it can ask for one.
       join.disabled = this.named && !isRoomCode(code.value);
     };
     code.addEventListener("input", () => {
@@ -260,8 +245,6 @@ export class HomeScreen implements Screen {
     return card;
   }
 
-  // --- Leaderboard --------------------------------------------------------
-
   private loadBoard(): void {
     this.renderBoard(undefined);
     void this.leaderboard.load().then((view) => {
@@ -269,7 +252,6 @@ export class HomeScreen implements Screen {
     });
   }
 
-  /** `undefined` while loading, `null` when the board cannot be reached. */
   private renderBoard(view: LeaderboardView | null | undefined): void {
     const card = this.board;
     card.replaceChildren(
@@ -302,7 +284,6 @@ export class HomeScreen implements Screen {
       const body = el("tbody");
       view.rows.forEach((row, i) => {
         const tr = el("tr");
-        // The rival shows in its own column on wide screens and under the name on phones.
         const rivalText = () => {
           if (!row.rival) return ["–"];
           return [row.rival.name, el("span", "rival__count", ` · ${row.rival.played}`)];
@@ -325,7 +306,6 @@ export class HomeScreen implements Screen {
         body.append(tr);
       });
       table.append(thead, body);
-      // Six columns do not fit a phone; the table scrolls sideways instead of squeezing.
       const scroll = el("div", "table-scroll");
       scroll.append(table);
       card.append(scroll);

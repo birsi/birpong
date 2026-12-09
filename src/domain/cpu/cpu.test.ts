@@ -6,7 +6,6 @@ import { CPU_LEVELS, type CpuLevel } from "./levels";
 
 const started = (): State => reduce(initialState(), { type: "rps", choices: ["rock", "scissors"] });
 
-/** The same match state with side 1 (the CPU) up. */
 const cpuUp = (): State => ({ ...started(), thrower: 1 });
 
 describe("aimAt", () => {

@@ -13,7 +13,6 @@ const token = (name: string): number => {
   return parseInt(raw.replace("#", ""), 16);
 };
 
-/** Colours from the theme tokens in `ui/styles/theme.css`, as numbers Phaser understands. */
 export function readPalette(): Palette {
   return {
     surface: token("surface"),

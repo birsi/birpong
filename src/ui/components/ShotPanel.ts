@@ -5,13 +5,10 @@ import { el } from "../dom";
 
 export interface ShotPanelView {
   shot: Shot;
-  /** 0 to 1, shown while dragging. */
   power: number;
-  /** False while the CPU is throwing. */
   enabled: boolean;
 }
 
-/** Air/bounce toggle and the power bar, with the bounce window marked. */
 export class ShotPanel {
   readonly root = el("section", "card card--panel");
   private readonly buttons: Record<Shot, HTMLButtonElement>;

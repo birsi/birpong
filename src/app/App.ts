@@ -17,14 +17,13 @@ import { StatsScreen } from "./screens/StatsScreen";
 import type { Navigator, Screen } from "./types";
 
 const LEFT_ROOM = "The other player left the room.";
+const OUT_OF_SYNC = "The match got out of sync, so it was stopped.";
 
-/** The room the player is in, if any: the session and the code it was opened with. */
 interface Room {
   session: OnlineSession;
   code: string;
 }
 
-/** Shows one screen at a time and moves between them. */
 export class App implements Navigator {
   private current: Screen | null = null;
   private room: Room | null = null;
@@ -63,13 +62,10 @@ export class App implements Navigator {
     this.show(() => new StatsScreen(this.root, this, this.profile, this.store));
   }
 
-  // --- Online ------------------------------------------------------------
-
   createRoom(): void {
     this.openRoom(generateRoomCode(), "host");
   }
 
-  /** Join a room. Without a name the player first lands on the home screen with the invite waiting. */
   joinRoom(code: string): void {
     if (!this.profile.nickname()) return this.showHome({ invite: code });
     this.openRoom(code, "guest");
@@ -95,7 +91,6 @@ export class App implements Navigator {
     this.show(() => new LobbyScreen(this.root, this, session, code));
   }
 
-  /** Both players press Rematch: back to the lobby of the same room. */
   private requestRematch(room: Room): void {
     const off = room.session.rematch.on(() => {
       off();
@@ -109,21 +104,18 @@ export class App implements Navigator {
     this.room = null;
   }
 
-  // --- Matches -----------------------------------------------------------
-
-  /** Run a match with the given driver, then save it and show the result. */
   private playMatch(first: Side, driver: MatchDriver, rematch: () => void): void {
     this.show(() => {
       const match = new MatchController(this.root, first, driver, {
         onFinished: (state) => this.finish(state, driver, rematch),
         onLeave: () => this.home(),
         onOpponentLeft: () => this.home(LEFT_ROOM),
+        onOutOfSync: () => this.home(OUT_OF_SYNC),
       });
       return { destroy: () => match.destroy() };
     });
   }
 
-  /** Save the finished match and show how it went. */
   private finish(state: State, driver: MatchDriver, rematch: () => void): void {
     const date = new Date().toISOString();
     const record = summarizeMatch(state, driver.localSide, {
@@ -142,7 +134,6 @@ export class App implements Navigator {
     });
 
     const session = this.room?.session;
-    // If the other player leaves while we look at the result, there is no rematch to wait for.
     const offLeft = session?.changed.on(() => {
       if (session.status === "closed") this.home(LEFT_ROOM);
     });

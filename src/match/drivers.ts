@@ -12,54 +12,34 @@ import type { MatchRecord } from "../domain/stats";
 import { OnlineSession } from "../online/OnlineSession";
 import { levelLabel } from "./narration";
 
-/** One throw with its outcome, ready to be played and applied by the controller. */
 export interface ResolvedThrow {
   side: Side;
   shot: Shot;
   result: ThrowResult;
-  /** The opponent's aim, when it should be shown for a moment before the ball is thrown. */
   preview: Aim | null;
 }
 
-/**
- * Where the throws of a match come from. The controller plays and applies whatever the driver
- * resolves, so solo and online matches share all the rest: the CPU lives in `SoloDriver`, the
- * network in `OnlineDriver`.
- */
 export interface MatchDriver {
-  /** The side the person at this screen throws for. */
   readonly localSide: Side;
-  /** Your name on the score card. */
   readonly nickname: string;
-  /** Opponent's name on the score card and in the match record. */
   readonly opponentCardName: string;
-  /** Opponent's name in sentences ("CPU sank 1 cup"). */
   readonly opponentName: string;
-  /** Short tag on the opponent's score card. */
   readonly opponentTag: string;
-  /** Text in the header chip. */
   readonly modeLabel: string;
   readonly mode: MatchRecord["mode"];
-  /** Opponent as saved in the match record. */
   readonly recordOpponent: string;
 
-  /** The local player threw: resolve it. */
   localThrow(state: State, shot: Shot, aim: Aim): Promise<ResolvedThrow>;
-  /** The opponent is up: resolve their next throw (rejects with `OpponentLeft` online). */
   opponentThrow(state: State): Promise<ResolvedThrow>;
-  /** The local player picked the second cup of their bounce hit: pass it on. */
   sendPick(cup: number): void;
-  /** The opponent's second cup, or undefined when they do not pick one (the CPU). */
   opponentPick(): Promise<number | undefined>;
   destroy(): void;
 }
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-/** The CPU pauses to "think" before aiming. */
 const CPU_THINK_MS = 600;
 
-/** You against the CPU. Everything is decided locally from one seeded generator. */
 export class SoloDriver implements MatchDriver {
   readonly localSide: Side = 0;
   readonly opponentName = "CPU";
@@ -101,7 +81,6 @@ export class SoloDriver implements MatchDriver {
 
   sendPick(): void {}
 
-  /** The CPU takes whichever cup the rules give it: the nearest. */
   async opponentPick(): Promise<undefined> {
     return undefined;
   }
@@ -116,10 +95,6 @@ export class SoloDriver implements MatchDriver {
   }
 }
 
-/**
- * Two players over an `OnlineSession`. The host rolls every throw (its own and the guest's) and
- * sends the outcome; the guest asks the host and waits for the answer.
- */
 export class OnlineDriver implements MatchDriver {
   readonly opponentTag = "OPP";
   readonly modeLabel = "Online · 1 v 1";

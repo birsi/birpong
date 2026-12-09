@@ -1,7 +1,6 @@
 import type { MatchRecord } from "../domain/stats";
 import { safeStorage } from "./safeStorage";
 
-/** Where finished matches are kept. A server-backed store can replace this later. */
 export interface StatsStore {
   load(): MatchRecord[];
   add(record: MatchRecord): void;
@@ -31,7 +30,6 @@ const looksLikeRecord = (value: unknown): value is MatchRecord => {
   );
 };
 
-/** Matches saved in `localStorage`, newest last. Tolerates missing, blocked or corrupt storage. */
 export class LocalStatsStore implements StatsStore {
   constructor(private readonly storage: Storage | null = safeStorage()) {}
 
@@ -66,7 +64,6 @@ export class LocalStatsStore implements StatsStore {
   }
 }
 
-/** Keeps matches in memory only; used in tests. */
 export class MemoryStatsStore implements StatsStore {
   private records: MatchRecord[] = [];
 

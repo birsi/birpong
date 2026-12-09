@@ -1,4 +1,3 @@
-/** A position in cm on the table (origin top-left, x along the long axis). */
 export interface Point {
   x: number;
   y: number;

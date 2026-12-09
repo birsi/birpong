@@ -10,18 +10,15 @@ const SLIDE_MS = 250;
 
 interface CupObject {
   body: Phaser.GameObjects.Arc;
-  /** White dot shown inside a cup that was hit this turn. */
   dot: Phaser.GameObjects.Arc;
 }
 
-/** A bounce hit waiting for the thrower to choose the second cup. */
 interface Pick {
   side: Side;
   target: number;
   candidates: number[];
 }
 
-/** Draws every cup of both racks, and the dashed outlines where cups have been removed. */
 export class CupLayer {
   private readonly cups = new Map<string, CupObject>();
   private readonly holes: Phaser.GameObjects.Graphics;
@@ -47,13 +44,11 @@ export class CupLayer {
     }
   }
 
-  /** Centre of a cup in canvas pixels, if it is still on the table. */
   positionOf(side: Side, id: number): Point | null {
     const cup = this.cups.get(this.key(side, id));
     return cup?.body.visible ? { x: cup.body.x, y: cup.body.y } : null;
   }
 
-  /** A short shake, e.g. when a ball clips the rim. */
   wobble(side: Side, id: number, peak: number, repeat = 1): void {
     const cup = this.cups.get(this.key(side, id));
     if (!cup) return;
@@ -67,7 +62,6 @@ export class CupLayer {
     });
   }
 
-  /** Bring the cups in line with the engine state. */
   sync(state: State): void {
     for (const side of [0, 1] as const) {
       const standing = new Map(state.cups[side].map((cup) => [cup.id, cup]));
@@ -89,10 +83,6 @@ export class CupLayer {
     this.applyPick(state);
   }
 
-  /**
-   * Ask which cup the bounce hit takes as its second. The target shows as hit, the candidates are
-   * ringed and clickable; resolves with the clicked cup id.
-   */
   choose(side: Side, target: number, candidates: number[]): Promise<number> {
     return new Promise((resolve) => {
       this.pick = { side, target, candidates };
@@ -143,7 +133,6 @@ export class CupLayer {
   private place(object: CupObject, to: Point): void {
     const moved = object.body.x !== to.x || object.body.y !== to.y;
     if (object.body.visible && moved) {
-      // Re-rack: slide the cup (and its hit dot) to the new slot.
       this.scene.tweens.add({
         targets: [object.body, object.dot],
         x: to.x,

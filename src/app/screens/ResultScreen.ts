@@ -9,20 +9,15 @@ import type { Navigator, Screen } from "../types";
 
 export interface ResultData {
   record: MatchRecord;
-  /** The final state, drawn as the table. */
   state: State;
   nickname: string;
-  /** The opponent's column header. */
   opponentLabel: string;
-  /** Header chip, e.g. "Solo · CPU easy". */
   modeLabel: string;
   localSide: Side;
-  /** Online: a rematch needs the other player to agree, so the button waits. */
   online: boolean;
   onRematch: () => void;
 }
 
-/** Who won, the final table, and how each side did. */
 export class ResultScreen implements Screen {
   private readonly game: Phaser.Game;
 

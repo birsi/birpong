@@ -1,7 +1,6 @@
 import type { LogRow } from "../../match/viewModels";
 import { el } from "../dom";
 
-/** The most recent throws, newest first. */
 export class ThrowLog {
   readonly root = el("section", "card card--log log");
   private readonly list = el("ol");

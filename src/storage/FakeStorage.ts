@@ -1,4 +1,3 @@
-/** In-memory `Storage` for tests. */
 export class FakeStorage implements Storage {
   private data = new Map<string, string>();
   get length() {

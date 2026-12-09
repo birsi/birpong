@@ -1,7 +1,6 @@
 import type { ScoreView } from "../../match/viewModels";
 import { el } from "../dom";
 
-/** One player's name, cup dots and cup count. Side 0 reads left to right, side 1 mirrored. */
 export class ScoreCard {
   readonly root = el("section", "card card--side");
 

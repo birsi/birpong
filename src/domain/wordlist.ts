@@ -7,5 +7,4 @@ const matcher = new RegExpMatcher({
   ...englishRecommendedTransformers,
 });
 
-/** Whether the name contains an English swear word or slur. */
 export const onWordlist = (name: string): boolean => matcher.hasMatch(name);

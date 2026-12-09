@@ -6,10 +6,6 @@ import { button, el } from "../../ui/dom";
 import { recordsView, statsView, type RecordsRow } from "../screenModels";
 import type { Navigator, Screen } from "../types";
 
-/**
- * The player's stats on this device. Two tabs: "My stats" (totals, where hits land, recent
- * matches) and "Records", the local leaderboard with one row per opponent.
- */
 export class StatsScreen implements Screen {
   constructor(root: HTMLElement, nav: Navigator, profile: ProfileStore, stats: StatsStore) {
     const matches = stats.load();
@@ -107,7 +103,6 @@ export class StatsScreen implements Screen {
     return row;
   }
 
-  /** The local leaderboard: how you have done against each CPU level and each online opponent. */
   private recordsPanel(rows: readonly RecordsRow[]): HTMLElement {
     const panel = el("section", "card card--panel-wide stats-section");
     panel.append(

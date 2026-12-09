@@ -2,7 +2,6 @@ import { Emitter } from "./emitter";
 import type { PeerId, RoomLink } from "./link";
 import type { Message } from "./protocol";
 
-/** Connects any number of in-memory links like one room, for tests. Delivery is asynchronous. */
 export class MemoryHub {
   private readonly peers = new Map<PeerId, MemoryPeer>();
 
