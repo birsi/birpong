@@ -7,8 +7,9 @@
 [![Play now](https://img.shields.io/badge/▶_play_now-birpong.birsak.net-27d17f?style=for-the-badge)](https://birpong.birsak.net)
 
 [![License: GPL-3.0](https://img.shields.io/github/license/birsi/birpong?color=blue)](LICENSE)
-[![TypeScript](https://img.shields.io/github/package-json/dependency-version/birsi/birpong/dev/typescript?logo=typescript&logoColor=white&label=TypeScript&color=3178c6)](https://www.typescriptlang.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-7-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Phaser](https://img.shields.io/github/package-json/dependency-version/birsi/birpong/phaser?label=Phaser&color=8a2be2)](https://phaser.io)
+[![Trystero](https://img.shields.io/github/package-json/dependency-version/birsi/birpong/trystero?label=Trystero&logo=webrtc&logoColor=white&color=e5533d)](https://github.com/dmotz/trystero)
 [![Vite](https://img.shields.io/github/package-json/dependency-version/birsi/birpong/dev/vite?logo=vite&logoColor=white&label=Vite&color=646cff)](https://vite.dev)
 [![Deployed on Vercel](https://img.shields.io/badge/deployed_on-Vercel-000000?logo=vercel)](https://birpong.birsak.net)
 [![Last commit](https://img.shields.io/github/last-commit/birsi/birpong)](https://github.com/birsi/birpong/commits/main)
