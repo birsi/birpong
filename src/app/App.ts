@@ -17,6 +17,7 @@ import { StatsScreen } from "./screens/StatsScreen";
 import type { Navigator, Screen } from "./types";
 
 const LEFT_ROOM = "The other player left the room.";
+const OUT_OF_SYNC = "The match got out of sync, so it was stopped.";
 
 interface Room {
   session: OnlineSession;
@@ -109,6 +110,7 @@ export class App implements Navigator {
         onFinished: (state) => this.finish(state, driver, rematch),
         onLeave: () => this.home(),
         onOpponentLeft: () => this.home(LEFT_ROOM),
+        onOutOfSync: () => this.home(OUT_OF_SYNC),
       });
       return { destroy: () => match.destroy() };
     });

@@ -41,6 +41,7 @@ export const BOARD_SIZE = 10;
 export const SEEN_LIMIT = 2000;
 export const MAX_MATCH_ID = 64;
 export const MAX_OPPONENTS = 20;
+export const MAX_PLAYERS = 1000;
 export const MAX_OPPONENT_NAME = 16;
 
 export const emptyBoard = (since: string): Board => ({ since, players: {}, seen: [] });
@@ -52,7 +53,10 @@ function countOpponent(
   name: string,
 ): Record<string, OpponentCount> {
   const key = keyOf(name);
-  const next = { ...opponents, [key]: { name, played: (opponents[key]?.played ?? 0) + 1 } };
+  const next = {
+    ...opponents,
+    [key]: { name, played: (Object.hasOwn(opponents, key) ? opponents[key]!.played : 0) + 1 },
+  };
   const keys = Object.keys(next);
   if (keys.length <= MAX_OPPONENTS) return next;
   const drop = keys
@@ -62,10 +66,22 @@ function countOpponent(
   return next;
 }
 
+function weakestOther(players: Record<string, PlayerEntry>, keep: string): string {
+  return Object.keys(players)
+    .filter((k) => k !== keep)
+    .reduce((weakest, k) => {
+      const p = players[k]!;
+      const w = players[weakest]!;
+      return p.won < w.won || (p.won === w.won && p.played < w.played) ? k : weakest;
+    });
+}
+
 export function addResult(board: Board, result: BoardResult): Board {
   if (board.seen.includes(result.matchId)) return board;
   const key = keyOf(result.name);
-  const before: PlayerEntry = board.players[key] ?? { name: result.name, played: 0, won: 0 };
+  const before: PlayerEntry = Object.hasOwn(board.players, key)
+    ? board.players[key]!
+    : { name: result.name, played: 0, won: 0 };
   const entry: PlayerEntry = {
     name: result.name,
     played: before.played + 1,
@@ -75,9 +91,12 @@ export function addResult(board: Board, result: BoardResult): Board {
     ? countOpponent(before.opponents ?? {}, result.opponent)
     : before.opponents;
   if (opponents) entry.opponents = opponents;
+  const players = { ...board.players, [key]: entry };
+  // Results are not signed, so a script could add endless names: keep the board a fixed size.
+  if (Object.keys(players).length > MAX_PLAYERS) delete players[weakestOther(players, key)];
   return {
     since: board.since,
-    players: { ...board.players, [key]: entry },
+    players,
     seen: [...board.seen, result.matchId].slice(-SEEN_LIMIT),
   };
 }

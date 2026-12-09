@@ -27,6 +27,7 @@ export interface MatchCallbacks {
   onFinished(state: State): void;
   onLeave(): void;
   onOpponentLeft(): void;
+  onOutOfSync(): void;
 }
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -143,6 +144,7 @@ export class MatchController {
       return;
     }
     if (this.disposed) return;
+    if (!this.playable(thrown)) return this.outOfSync();
 
     if (thrown.preview) {
       this.scene.previewAim(thrown.preview, thrown.shot);
@@ -167,12 +169,16 @@ export class MatchController {
     this.busy = false;
 
     const before = this.state;
-    this.state = reduce(before, {
-      type: "throw",
-      shot: thrown.shot,
-      target: thrown.result.target,
-      second,
-    });
+    try {
+      this.state = reduce(before, {
+        type: "throw",
+        shot: thrown.shot,
+        target: thrown.result.target,
+        second,
+      });
+    } catch {
+      return this.outOfSync();
+    }
     this.note = [
       rimNote(thrown.result.contact),
       turnSummary(before, this.state, this.narrationNames),
@@ -181,6 +187,18 @@ export class MatchController {
       .join(" ");
     this.render();
     await this.next();
+  }
+
+  // Online throws come from the other browser, so they may not fit this state.
+  private playable({ side, result }: ResolvedThrow): boolean {
+    if (side !== this.state.thrower) return false;
+    return (
+      result.target === null || this.state.cups[opponent(side)].some((c) => c.id === result.target)
+    );
+  }
+
+  private outOfSync(): void {
+    if (!this.disposed) this.callbacks.onOutOfSync();
   }
 
   private async pickSecondCup(thrown: ResolvedThrow): Promise<number | undefined> {

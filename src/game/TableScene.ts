@@ -27,6 +27,9 @@ export class TableScene extends Phaser.Scene {
   private aim!: AimOverlay;
   private balls!: BallFlight;
   private drag!: DragInput;
+  private markCreated!: () => void;
+  // Phaser creates the scene on an animation frame, which a hidden tab may not get for a while.
+  private readonly created = new Promise<void>((resolve) => (this.markCreated = resolve));
 
   constructor(private readonly callbacks: SceneCallbacks) {
     super("table");
@@ -47,6 +50,7 @@ export class TableScene extends Phaser.Scene {
       onThrow: (aim) => this.callbacks.onThrow(aim),
     });
     if (this.view) this.setView(this.view);
+    this.markCreated();
   }
 
   setView(view: SceneView): void {
@@ -63,11 +67,13 @@ export class TableScene extends Phaser.Scene {
     if (this.view) this.aim.draw(aim, shot, this.view.state);
   }
 
-  chooseSecondCup(defender: Side, target: number, candidates: number[]): Promise<number> {
+  async chooseSecondCup(defender: Side, target: number, candidates: number[]): Promise<number> {
+    await this.created;
     return this.cups.choose(defender, target, candidates);
   }
 
-  playFlight(side: Side, result: ThrowResult, shot: Shot): Promise<void> {
+  async playFlight(side: Side, result: ThrowResult, shot: Shot): Promise<void> {
+    await this.created;
     return this.balls.play(side, result, shot);
   }
 }

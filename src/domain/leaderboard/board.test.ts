@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   MAX_OPPONENTS,
+  MAX_PLAYERS,
   SEEN_LIMIT,
   addResult,
   emptyBoard,
@@ -103,5 +104,28 @@ describe("leaderboard", () => {
     expect(
       parseResult({ matchId: "a", name: "Anna", won: true, opponent: "x".repeat(40) })?.opponent,
     ).toHaveLength(16);
+  });
+
+  it("handles names that are also object property names", () => {
+    let board = emptyBoard(since);
+    for (const name of ["Constructor", "toString", "__proto__"]) {
+      board = addResult(board, { matchId: name, name, won: true, opponent: "valueOf" });
+    }
+    expect(topRows(board).map((r) => [r.name, r.won, r.rival?.played])).toEqual([
+      ["__proto__", 1, 1],
+      ["Constructor", 1, 1],
+      ["toString", 1, 1],
+    ]);
+  });
+
+  it("keeps at most MAX_PLAYERS, dropping the weakest", () => {
+    let board = emptyBoard(since);
+    board = addResult(board, { matchId: "w", name: "Winner", won: true });
+    for (let i = 0; i < MAX_PLAYERS + 5; i++) {
+      board = addResult(board, { matchId: `m${i}`, name: `P${i}`, won: false });
+    }
+    expect(Object.keys(board.players)).toHaveLength(MAX_PLAYERS);
+    expect(board.players["winner"]).toBeDefined();
+    expect(board.players[`p${MAX_PLAYERS + 4}`]).toBeDefined();
   });
 });
