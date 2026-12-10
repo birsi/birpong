@@ -1,9 +1,8 @@
 import { CPU_LEVELS, type CpuLevel } from "../../domain/cpu";
+import { MAX_NICKNAME, checkNickname, nameKey } from "../../domain/nickname";
 import { levelLabel } from "../../match/narration";
 import { isRoomCode, normalizeRoomCode } from "../../online/roomCode";
-import { nameKey } from "../../domain/nickname";
 import type { LeaderboardApi, LeaderboardView } from "../../storage/LeaderboardApi";
-import { MAX_NICKNAME, checkNickname } from "../../domain/nickname";
 import type { ProfileStore } from "../../storage/ProfileStore";
 import { RULES_URL } from "../../ui/components/MatchPage";
 import { createTableHero } from "../../ui/components/TableHero";
@@ -203,7 +202,7 @@ export class HomeScreen implements Screen {
     }
     card.append(
       el("h2", "display", "SOLO"),
-      el("p", "muted", "You against the CPU. You throw both balls."),
+      el("p", "muted", "You against the CPU."),
       el("span", "label", "CPU level"),
       levels,
       button("btn btn--primary btn--block", "START MATCH", () => this.nav.firstThrow(this.level)),
@@ -237,7 +236,7 @@ export class HomeScreen implements Screen {
     joinRow.append(code, join);
     card.append(
       el("h2", "display", "ONLINE"),
-      el("p", "muted", "One on one. Share a room code, no account needed."),
+      el("p", "muted", "One on one. Just share the room code."),
       el("span", "label", "Room code"),
       joinRow,
       button("btn btn--primary btn--block", "CREATE ROOM", () => this.nav.createRoom()),
