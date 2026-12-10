@@ -72,24 +72,54 @@ export function turnView(
   return { title: turnTitle(state, names), balls, text, over };
 }
 
-export interface LogRow {
-  turn: string;
-  who: string;
+export type LogOutcome = "hit" | "pending" | "miss";
+
+export interface LogBall {
+  n: number;
   shot: string;
+  outcome: LogOutcome;
   result: string;
 }
 
-export function logRows(state: State, names: Names, count = 5): LogRow[] {
-  return state.log
-    .slice(-count)
-    .reverse()
-    .map((r) => {
-      const waiting = r.hit && state.pending.length > 0 && r.turn === state.turn;
-      return {
-        turn: `T${r.turn}`,
+export interface LogTurn {
+  turn: number;
+  who: string;
+  tag: string;
+  mine: boolean;
+  balls: LogBall[];
+}
+
+/** The last few turns, newest first, each with its balls in the order they were thrown. */
+export function logTurns(
+  state: State,
+  names: Names,
+  localSide: Side,
+  opponentTag: string,
+  turns = 3,
+): LogTurn[] {
+  const groups: LogTurn[] = [];
+  for (const r of state.log) {
+    let group = groups.at(-1);
+    if (!group || group.turn !== r.turn) {
+      const mine = r.side === localSide;
+      group = {
+        turn: r.turn,
         who: names[r.side],
-        shot: r.shot,
-        result: r.hit ? (waiting ? "hit, cup leaves at turn end" : "hit") : "miss",
+        tag: mine ? "YOU" : opponentTag,
+        mine,
+        balls: [],
       };
+      groups.push(group);
+    }
+    const waiting = r.hit && state.pending.length > 0 && r.turn === state.turn;
+    const cups = r.marked === 2 ? " · 2 cups" : "";
+    const later = r.marked === 2 ? " · cups go at turn end" : " · cup goes at turn end";
+    group.balls.push({
+      n: group.balls.length + 1,
+      shot: r.shot === "air" ? "Air" : "Bounce",
+      outcome: !r.hit ? "miss" : waiting ? "pending" : "hit",
+      result: !r.hit ? "Miss" : waiting ? `Hit${later}` : `Hit${cups}`,
     });
+  }
+  return groups.slice(-turns).reverse();
 }

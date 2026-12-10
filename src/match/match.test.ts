@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { initialState, reduce, type Action, type State } from "../domain/engine";
 import { hint, rimNote, turnSummary, turnTitle } from "./narration";
 import { newMatch } from "./newMatch";
-import { logRows, scoreView, turnView } from "./viewModels";
+import { logTurns, scoreView, turnView } from "./viewModels";
 
 const names = ["You", "CPU"] as const;
 const started = (): State => reduce(initialState(), { type: "rps", choices: ["rock", "scissors"] });
@@ -71,12 +71,28 @@ describe("view models", () => {
   it("prefers the note over the hint", () => {
     expect(turnView(started(), "air", "News!", names, true).text).toBe("News!");
   });
-  it("lists the last throws newest first and flags pending hits", () => {
-    const s = play(started(), air(0), air(null));
-    const rows = logRows(s, names);
-    expect(rows.map((r) => r.result)).toEqual(["miss", "hit"]);
-    expect(rows[0]?.who).toBe("You");
+  it("groups the last throws by turn, newest turn first, balls in order", () => {
+    const s = play(started(), air(0), air(null), air(null));
+    const turns = logTurns(s, names, 0, "CPU");
+    expect(turns.map((t) => [t.turn, t.tag, t.mine])).toEqual([
+      [2, "CPU", false],
+      [1, "YOU", true],
+    ]);
+    expect(turns[1]?.balls.map((b) => [b.n, b.shot, b.outcome, b.result])).toEqual([
+      [1, "Air", "hit", "Hit"],
+      [2, "Air", "miss", "Miss"],
+    ]);
+  });
+
+  it("flags a hit whose cup only goes at the end of the turn", () => {
     const mid = play(started(), air(0));
-    expect(logRows(mid, names)[0]?.result).toBe("hit, cup leaves at turn end");
+    expect(logTurns(mid, names, 0, "CPU")[0]?.balls[0]).toMatchObject({
+      outcome: "pending",
+      result: "Hit · cup goes at turn end",
+    });
+  });
+
+  it("is empty before the first throw", () => {
+    expect(logTurns(started(), names, 0, "CPU")).toEqual([]);
   });
 });

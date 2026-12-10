@@ -36,6 +36,7 @@
   line-height: 1;
   letter-spacing: 0.04em;
   color: var(--color-text-strong);
+  cursor: default;
 }
 .chip {
   font-size: 12px;
@@ -44,6 +45,7 @@
   border: 1px solid var(--color-text-muted);
   border-radius: 3px;
   padding: 3px 8px;
+  cursor: default;
 }
 .btn {
   min-height: 44px;
@@ -328,37 +330,94 @@
   margin: 0;
   font-size: 13px;
 }
+.log {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
 .log h2 {
-  margin: 0 0 10px;
-  font-size: 12px;
+  margin: 0;
   font-weight: 400;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 .log ol {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+.log__turns {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+/* Older turns fade, so the newest reads first. */
+.log__group:nth-child(2) {
+  opacity: 0.7;
+}
+.log__group:nth-child(3) {
+  opacity: 0.45;
+}
+.log__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.log__turn {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-strong);
+}
+.log__balls {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  padding-left: 2px;
+}
+.log__ball {
+  display: grid;
+  grid-template-columns: 10px 52px 64px 1fr;
+  align-items: center;
+  gap: 10px;
   font-size: 13px;
 }
-.log li {
-  display: flex;
-  gap: 12px;
+.log__dot {
+  width: 10px;
+  height: 10px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--color-text-muted);
 }
-.log li:first-child {
+.log__ball--hit .log__dot {
+  background: var(--color-accent);
+}
+.log__ball--pending .log__dot {
+  background: transparent;
+  border: 2px solid var(--color-accent);
+}
+.log__n {
+  color: var(--color-text-muted);
+}
+.log__shot {
+  justify-self: start;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border: 1px solid var(--color-surface-raised);
+  border-radius: 3px;
+  color: var(--color-text);
+}
+.log__result {
+  color: var(--color-text-muted);
+}
+.log__ball--hit .log__result,
+.log__ball--pending .log__result {
   color: var(--color-text-strong);
 }
-.log li span:nth-child(1) {
-  flex: 0 0 28px;
-}
-.log li span:nth-child(2) {
-  flex: 0 0 72px;
-}
-.log li span:nth-child(3) {
-  flex: 0 0 64px;
+.log__empty {
+  font-size: 13px;
+  color: var(--color-text-muted);
 }
 .card--log {
   flex-basis: 420px;

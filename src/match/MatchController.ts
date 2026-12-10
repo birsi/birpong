@@ -19,7 +19,7 @@ import { TurnCard } from "../ui/components/TurnCard";
 import type { MatchDriver, ResolvedThrow } from "./drivers";
 import { rimNote, turnSummary, YOU, type Names } from "./narration";
 import { newMatch } from "./newMatch";
-import { logRows, scoreView, turnView } from "./viewModels";
+import { logTurns, scoreView, turnView } from "./viewModels";
 
 const OPPONENT_AIM_MS = 700;
 const FINISH_MS = 1600;
@@ -259,7 +259,7 @@ export class MatchController {
       );
     }
     this.turn.update(turnView(state, shot, this.note, this.narrationNames, this.localTurn));
-    this.log.update(logRows(state, this.narrationNames));
+    this.log.update(logTurns(state, this.narrationNames, local, driver.opponentTag));
     this.shotPanel.update({ shot, power: this.power, enabled: this.localTurn && !this.busy });
     this.scene.setView({
       state,
