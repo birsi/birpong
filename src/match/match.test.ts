@@ -88,7 +88,7 @@ describe("view models", () => {
     const mid = play(started(), air(0));
     expect(logTurns(mid, names, 0, "CPU")[0]?.balls[0]).toMatchObject({
       outcome: "pending",
-      result: "Hit · cup goes at turn end",
+      result: "Hit · goes at turn end",
     });
   });
 

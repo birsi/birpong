@@ -95,7 +95,7 @@ export function logTurns(
   names: Names,
   localSide: Side,
   opponentTag: string,
-  turns = 3,
+  turns = 5,
 ): LogTurn[] {
   const groups: LogTurn[] = [];
   for (const r of state.log) {
@@ -113,7 +113,7 @@ export function logTurns(
     }
     const waiting = r.hit && state.pending.length > 0 && r.turn === state.turn;
     const cups = r.marked === 2 ? " · 2 cups" : "";
-    const later = r.marked === 2 ? " · cups go at turn end" : " · cup goes at turn end";
+    const later = " · goes at turn end";
     group.balls.push({
       n: group.balls.length + 1,
       shot: r.shot === "air" ? "Air" : "Bounce",

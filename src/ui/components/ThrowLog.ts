@@ -1,7 +1,7 @@
 import type { LogTurn } from "../../match/viewModels";
 import { el } from "../dom";
 
-/** The last few turns, newest on top: one header per turn, one line per ball. */
+/** The last few turns, newest on top: one row per turn, its balls side by side. */
 export class ThrowLog {
   readonly root = el("section", "card card--log log");
   private readonly turns = el("ol", "log__turns");
@@ -29,7 +29,6 @@ export class ThrowLog {
           row.ariaLabel = `${turn.who}, ball ${ball.n}, ${ball.shot}: ${ball.result}`;
           row.append(
             el("i", "log__dot"),
-            el("span", "log__n", `Ball ${ball.n}`),
             el("span", "log__shot", ball.shot),
             el("span", "log__result", ball.result),
           );

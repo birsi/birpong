@@ -347,39 +347,48 @@
 .log__turns {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
+}
+.log__group {
+  display: grid;
+  grid-template-columns: 116px 1fr;
+  align-items: center;
+  gap: 12px;
 }
 /* Older turns fade, so the newest reads first. */
 .log__group:nth-child(2) {
-  opacity: 0.7;
+  opacity: 0.8;
 }
 .log__group:nth-child(3) {
+  opacity: 0.65;
+}
+.log__group:nth-child(n + 4) {
   opacity: 0.45;
 }
 .log__head {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 8px;
+  gap: 8px;
 }
 .log__turn {
   font-size: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-text-strong);
+  white-space: nowrap;
 }
 .log__balls {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding-left: 2px;
+  flex-wrap: wrap;
+  gap: 6px 20px;
 }
 .log__ball {
-  display: grid;
-  grid-template-columns: 10px 52px 64px 1fr;
+  flex: 1 1 150px;
+  display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   font-size: 13px;
+  white-space: nowrap;
 }
 .log__dot {
   width: 10px;
@@ -395,11 +404,10 @@
   background: transparent;
   border: 2px solid var(--color-accent);
 }
-.log__n {
-  color: var(--color-text-muted);
-}
 .log__shot {
-  justify-self: start;
+  min-width: 46px;
+  box-sizing: border-box;
+  text-align: center;
   font-size: 10px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
