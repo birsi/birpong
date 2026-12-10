@@ -7,6 +7,7 @@ import { Backdrop } from "./parts/Backdrop";
 import { BallFlight } from "./parts/BallFlight";
 import { CupLayer } from "./parts/CupLayer";
 import { DragInput } from "./parts/DragInput";
+import { Juice } from "./parts/Juice";
 
 export interface SceneView {
   state: State;
@@ -40,7 +41,7 @@ export class TableScene extends Phaser.Scene {
     this.backdrop = new Backdrop(this, palette);
     this.cups = new CupLayer(this, palette);
     this.aim = new AimOverlay(this, palette);
-    this.balls = new BallFlight(this, palette, this.cups);
+    this.balls = new BallFlight(this, palette, this.cups, new Juice(this, palette));
     this.drag = new DragInput(this, {
       grabbableSide: () => (this.view?.canThrow ? this.view.state.thrower : null),
       onAim: (aim) => {
@@ -72,8 +73,8 @@ export class TableScene extends Phaser.Scene {
     return this.cups.choose(defender, target, candidates);
   }
 
-  async playFlight(side: Side, result: ThrowResult, shot: Shot): Promise<void> {
+  async playFlight(side: Side, result: ThrowResult, shot: Shot, finale = false): Promise<void> {
     await this.created;
-    return this.balls.play(side, result, shot);
+    return this.balls.play(side, result, shot, finale);
   }
 }

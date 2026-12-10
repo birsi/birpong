@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { sfx } from "../../audio/Sfx";
 import { CUPS_PER_SIDE, slotPosition, type Side, type State } from "../../domain/engine";
 import type { Point } from "../../domain/geometry";
 import { CUP_RADIUS } from "../../domain/throw";
@@ -25,6 +26,7 @@ export class CupLayer {
   private readonly pickRings: Phaser.GameObjects.Graphics;
   private pick: Pick | null = null;
   private pickState: State | null = null;
+  private slid = false;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -63,6 +65,7 @@ export class CupLayer {
   }
 
   sync(state: State): void {
+    this.slid = false;
     for (const side of [0, 1] as const) {
       const standing = new Map(state.cups[side].map((cup) => [cup.id, cup]));
       for (let id = 0; id < CUPS_PER_SIDE; id++) {
@@ -78,6 +81,7 @@ export class CupLayer {
         this.paint(object, hit);
       }
     }
+    if (this.slid) sfx.slide();
     this.drawHoles(state);
     this.pickState = state;
     this.applyPick(state);
@@ -94,6 +98,7 @@ export class CupLayer {
         );
         body.input!.cursor = "pointer";
         body.once("pointerdown", () => {
+          sfx.click();
           this.endChoice();
           resolve(id);
         });
@@ -133,6 +138,7 @@ export class CupLayer {
   private place(object: CupObject, to: Point): void {
     const moved = object.body.x !== to.x || object.body.y !== to.y;
     if (object.body.visible && moved) {
+      this.slid = true;
       this.scene.tweens.add({
         targets: [object.body, object.dot],
         x: to.x,

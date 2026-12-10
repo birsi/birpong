@@ -1,3 +1,4 @@
+import { sfx } from "../../audio/Sfx";
 import { button, el } from "../dom";
 import type { ScoreCard } from "./ScoreCard";
 import type { ShotPanel } from "./ShotPanel";
@@ -34,7 +35,7 @@ export class MatchPage {
     rules.href = RULES_URL;
     rules.target = "_blank";
     rules.rel = "noreferrer";
-    nav.append(rules, button("btn", "Leave match", header.onLeave));
+    nav.append(soundToggle(), rules, button("btn", "Leave match", header.onLeave));
     bar.append(brand, nav);
 
     const scores = el("div", "row");
@@ -48,4 +49,17 @@ export class MatchPage {
     page.append(inner);
     root.replaceChildren(page);
   }
+}
+
+function soundToggle(): HTMLButtonElement {
+  const paint = () => {
+    toggle.textContent = sfx.isMuted ? "Sound off" : "Sound on";
+    toggle.ariaPressed = String(!sfx.isMuted);
+  };
+  const toggle = button("btn", "", () => {
+    sfx.setMuted(!sfx.isMuted);
+    paint();
+  });
+  paint();
+  return toggle;
 }
