@@ -6,6 +6,7 @@ import {
   type Side,
   type State,
 } from "../domain/engine";
+import { sfx } from "../audio/Sfx";
 import type { Aim } from "../domain/throw";
 import { createGame } from "../game/createGame";
 import { TableScene } from "../game/TableScene";
@@ -22,6 +23,7 @@ import { logRows, scoreView, turnView } from "./viewModels";
 
 const OPPONENT_AIM_MS = 700;
 const FINISH_MS = 1600;
+const JINGLE_DELAY_MS = 250;
 
 export interface MatchCallbacks {
   onFinished(state: State): void;
@@ -154,7 +156,7 @@ export class MatchController {
     }
     this.note = "";
     this.render();
-    await this.scene.playFlight(thrown.side, thrown.result, thrown.shot);
+    await this.scene.playFlight(thrown.side, thrown.result, thrown.shot, this.endsMatch(thrown));
     if (this.disposed) return;
 
     let second: number | undefined;
@@ -185,8 +187,33 @@ export class MatchController {
     ]
       .filter(Boolean)
       .join(" ");
+    this.cue(before, this.state);
     this.render();
     await this.next();
+  }
+
+  /** Whether this throw wins the match, so the scene can play it as a finale. Bounce hits assume the nearest second cup. */
+  private endsMatch({ shot, result }: ResolvedThrow): boolean {
+    if (result.target === null) return false;
+    try {
+      return reduce(this.state, { type: "throw", shot, target: result.target }).phase === "over";
+    } catch {
+      return false;
+    }
+  }
+
+  private cue(before: State, after: State): void {
+    if (after.phase === "over" && before.phase !== "over") {
+      const won = after.winner === this.driver.localSide;
+      setTimeout(() => (won ? sfx.win() : sfx.lose()), JINGLE_DELAY_MS);
+    } else if (
+      after.thrower === before.thrower &&
+      after.ballsThrown === 0 &&
+      after.ballsBackUsed &&
+      before.ballsThrown > 0
+    ) {
+      sfx.ballsBack();
+    }
   }
 
   // Online throws come from the other browser, so they may not fit this state.

@@ -1,10 +1,12 @@
 import type Phaser from "phaser";
+import { sfx } from "../../audio/Sfx";
 import { opponent, type Shot, type Side } from "../../domain/engine";
 import type { Point } from "../../domain/geometry";
 import { BALL_START, touchdown, type ThrowResult } from "../../domain/throw";
 import { BALL_RADIUS, U, toPx } from "../layout";
 import type { Palette } from "../palette";
 import type { CupLayer } from "./CupLayer";
+import type { Juice } from "./Juice";
 
 const AIR_MS = 650;
 const BOUNCE_MS = [430, 220] as const;
@@ -22,6 +24,7 @@ export class BallFlight {
     private readonly scene: Phaser.Scene,
     palette: Palette,
     private readonly cups: CupLayer,
+    private readonly juice: Juice,
   ) {
     const rest = (side: Side) => {
       const at = toPx(BALL_START[side]);
@@ -43,49 +46,75 @@ export class BallFlight {
     for (const s of [0, 1] as const) this.resting[s].ring.setVisible(s === side);
   }
 
-  async play(side: Side, result: ThrowResult, shot: Shot): Promise<void> {
+  /** Animate a throw. A finale (the match-winning throw) plays in slow motion and lands harder. */
+  async play(side: Side, result: ThrowResult, shot: Shot, finale = false): Promise<void> {
+    if (finale) await this.juice.slowMotion(() => this.fly(side, result, shot, true));
+    else await this.fly(side, result, shot, false);
+  }
+
+  private async fly(side: Side, result: ThrowResult, shot: Shot, finale: boolean): Promise<void> {
     const origin = BALL_START[side];
     const defender = opponent(side);
     const { landing } = result;
     this.resting[side].ring.setVisible(false);
     const ball = this.flying.setVisible(true).setAlpha(1).setScale(1);
+    sfx.throw();
 
     if (shot === "air") {
       await this.hop(ball, origin, landing, AIR_MS, 1.5);
     } else {
       const mid = touchdown(origin, landing);
       await this.hop(ball, origin, mid, BOUNCE_MS[0], 1.4);
+      sfx.tap();
       await this.hop(ball, mid, landing, BOUNCE_MS[1], 1.25);
     }
 
     const cupAt = result.touched !== null ? this.cups.positionOf(defender, result.touched) : null;
     switch (result.contact) {
       case "clean":
-        if (cupAt) await this.sink(ball, cupAt, 220);
-        else await this.fade(ball);
+        if (cupAt) {
+          await this.sink(ball, cupAt, 220);
+          this.landIn(cupAt, finale);
+        } else await this.fade(ball);
         break;
       case "rattle-in":
         if (cupAt) {
-          this.cups.wobble(defender, result.touched!, 1.1);
+          this.hitRim(defender, result.touched!, 1.1);
           await this.rattle(ball, cupAt, toPx(landing));
+          this.landIn(cupAt, finale);
         } else await this.fade(ball);
         break;
       case "bounce-out":
-        this.cups.wobble(defender, result.touched!, 1.12);
+        this.hitRim(defender, result.touched!, 1.12);
         await this.bounceAway(ball, landing, result.bounces);
         break;
       case "ricochet": {
-        this.cups.wobble(defender, result.touched!, 1.12);
+        this.hitRim(defender, result.touched!, 1.12);
         const next = result.target !== null ? this.cups.positionOf(defender, result.target) : null;
         if (result.deflect) await this.hop(ball, landing, result.deflect, 300, 1.5, "Quad.easeOut");
-        if (next) await this.sink(ball, next, 200);
-        else await this.fade(ball);
+        if (next) {
+          await this.sink(ball, next, 200);
+          this.landIn(next, finale);
+        } else await this.fade(ball);
         break;
       }
       default:
+        sfx.tap();
         await this.bounceAway(ball, landing, result.bounces);
     }
     ball.setVisible(false).setAlpha(1).setScale(1);
+  }
+
+  private hitRim(side: Side, cup: number, peak: number): void {
+    this.cups.wobble(side, cup, peak);
+    sfx.rim();
+    this.juice.shake("light");
+  }
+
+  private landIn(cup: Point, finale: boolean): void {
+    sfx.plop(finale);
+    this.juice.splash(cup, finale);
+    this.juice.shake(finale ? "big" : "hit");
   }
 
   private hop(
@@ -106,7 +135,14 @@ export class BallFlight {
       yoyo: true,
       ease: "Sine.easeOut",
     });
-    return this.tween({ targets: ball, x: b.x, y: b.y, duration, ease });
+    return this.tween({
+      targets: ball,
+      x: b.x,
+      y: b.y,
+      duration,
+      ease,
+      onUpdate: () => this.juice.trail(ball),
+    });
   }
 
   private async bounceAway(
@@ -120,6 +156,7 @@ export class BallFlight {
       const duration = Math.min(420, Math.max(180, cm * 16));
       const last = i === bounces.length - 1;
       await this.hop(ball, at, next, duration, 1.7 - i * 0.25, last ? "Quad.easeOut" : "Linear");
+      sfx.tap(Math.max(0.3, 0.8 - i * 0.25));
       at = next;
     }
     await this.fade(ball);
