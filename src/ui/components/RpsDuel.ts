@@ -82,14 +82,19 @@ export class RpsDuel {
     this.hint.textContent = text;
   }
 
+  /** While picks are open, none of them is highlighted: after a tie the last pick no longer counts. */
   setEnabled(enabled: boolean): void {
-    for (const b of this.picks.values()) b.disabled = !enabled;
+    for (const b of this.picks.values()) {
+      b.disabled = !enabled;
+      if (enabled) b.ariaPressed = "false";
+    }
     this.element.classList.toggle("rps--your-move", enabled);
   }
 
   show(mine: Rps | null, theirsReady: boolean): void {
     this.run++;
     this.clearResult();
+    this.element.classList.remove("rps--tie");
     this.call.textContent = "VS";
     for (const [choice, b] of this.picks) b.ariaPressed = String(choice === mine);
 
@@ -136,6 +141,7 @@ export class RpsDuel {
     }
     if (!reducedMotion() && !(await wait(POP_MS))) return false;
 
+    this.element.classList.toggle("rps--tie", outcome === "tie");
     if (outcome === "tie") {
       this.setCall("TIE");
       for (const hand of hands) hand.classList.add("rps__hand--tie");

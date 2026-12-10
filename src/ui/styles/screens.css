@@ -355,6 +355,11 @@
   color: var(--color-accent);
   animation: rps-hint 1.6s ease-in-out infinite;
 }
+/* A tie is neither side's good news: plain white, no green. */
+.rps--tie .rps__hint,
+.rps--your-move.rps--tie .rps__hint {
+  color: var(--color-text-strong);
+}
 .rps__stage {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -431,7 +436,7 @@
   transform: scale(0.9);
 }
 .rps__hand--tie {
-  border-color: var(--color-brand-aws);
+  border-color: var(--color-text-strong);
   animation: shake 0.35s;
 }
 .rps__badge {
@@ -475,6 +480,7 @@
 .rps__pick:not(:disabled):hover {
   transform: translateY(-3px);
   border-color: var(--color-accent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--color-accent) 40%, transparent);
   color: var(--color-text-strong);
 }
 .rps__pick:not(:disabled):active {
@@ -532,15 +538,14 @@
   }
 }
 @keyframes rps-ask {
+  /* Border only: the glow belongs to hover, so a pulsing button never looks picked. */
   0%,
   60%,
   100% {
     border-color: var(--color-text-muted);
-    box-shadow: none;
   }
   25% {
     border-color: var(--color-accent);
-    box-shadow: 0 0 12px color-mix(in srgb, var(--color-accent) 40%, transparent);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -566,6 +571,9 @@
   gap: 16px;
   padding: 20px 24px;
   border-color: var(--color-accent);
+}
+.card--verdict-tie {
+  border-color: var(--color-text-muted);
 }
 .card--verdict[hidden] {
   display: none;

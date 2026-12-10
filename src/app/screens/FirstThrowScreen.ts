@@ -90,6 +90,7 @@ export class FirstThrowScreen implements Screen {
 
   private showTie(): void {
     this.verdict.hidden = false;
+    this.verdict.classList.add("card--verdict-tie");
     this.verdict.replaceChildren(
       el("h2", "display display--small", "TIE"),
       el("p", "muted", "Same pick on both sides. Choose again to settle it."),
@@ -112,6 +113,7 @@ export class FirstThrowScreen implements Screen {
       el("p", "muted", text),
     );
     this.verdict.hidden = false;
+    this.verdict.classList.remove("card--verdict-tie");
     this.verdict.replaceChildren(
       words,
       button("btn btn--primary", "START MATCH", () => this.nav.match(this.level, first)),
