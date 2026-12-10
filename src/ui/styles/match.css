@@ -36,6 +36,7 @@
   line-height: 1;
   letter-spacing: 0.04em;
   color: var(--color-text-strong);
+  cursor: default;
 }
 .chip {
   font-size: 12px;
@@ -44,6 +45,7 @@
   border: 1px solid var(--color-text-muted);
   border-radius: 3px;
   padding: 3px 8px;
+  cursor: default;
 }
 .btn {
   min-height: 44px;
@@ -328,37 +330,102 @@
   margin: 0;
   font-size: 13px;
 }
+.log {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
 .log h2 {
-  margin: 0 0 10px;
-  font-size: 12px;
+  margin: 0;
   font-weight: 400;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 .log ol {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+.log__turns {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  font-size: 13px;
+  gap: 10px;
 }
-.log li {
-  display: flex;
+.log__group {
+  display: grid;
+  grid-template-columns: 116px 1fr;
+  align-items: center;
   gap: 12px;
 }
-.log li:first-child {
+/* Older turns fade, so the newest reads first. */
+.log__group:nth-child(2) {
+  opacity: 0.8;
+}
+.log__group:nth-child(3) {
+  opacity: 0.65;
+}
+.log__group:nth-child(n + 4) {
+  opacity: 0.45;
+}
+.log__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.log__turn {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-strong);
+  white-space: nowrap;
+}
+.log__balls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+}
+.log__ball {
+  flex: 1 1 150px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.log__dot {
+  width: 10px;
+  height: 10px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--color-text-muted);
+}
+.log__ball--hit .log__dot {
+  background: var(--color-accent);
+}
+.log__ball--pending .log__dot {
+  background: transparent;
+  border: 2px solid var(--color-accent);
+}
+.log__shot {
+  min-width: 46px;
+  box-sizing: border-box;
+  text-align: center;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border: 1px solid var(--color-surface-raised);
+  border-radius: 3px;
+  color: var(--color-text);
+}
+.log__result {
+  color: var(--color-text-muted);
+}
+.log__ball--hit .log__result,
+.log__ball--pending .log__result {
   color: var(--color-text-strong);
 }
-.log li span:nth-child(1) {
-  flex: 0 0 28px;
-}
-.log li span:nth-child(2) {
-  flex: 0 0 72px;
-}
-.log li span:nth-child(3) {
-  flex: 0 0 64px;
+.log__empty {
+  font-size: 13px;
+  color: var(--color-text-muted);
 }
 .card--log {
   flex-basis: 420px;
