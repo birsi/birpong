@@ -86,14 +86,16 @@
   justify-content: space-between;
   gap: 16px;
 }
+/* Sized to its content and centred, so the score cards take the spare width. */
 .card--turn {
-  flex-basis: 300px;
+  flex: 0 1 320px;
   min-height: 132px;
   border-color: var(--color-accent);
   display: flex;
   flex-direction: column;
+  align-items: center;
   justify-content: center;
-  gap: 14px;
+  gap: 16px;
 }
 .stack {
   display: flex;
@@ -174,11 +176,14 @@
 .turn__ball {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
 }
+/* The margin leaves room for the ring around the current ball on every dot, so the ring never
+   crowds the label and labels do not shift when it moves to the next ball. */
 .turn__ball i {
   width: 12px;
   height: 12px;
+  margin: 4px;
   border-radius: 50%;
   border: 1px solid var(--color-text-muted);
   box-sizing: border-box;
