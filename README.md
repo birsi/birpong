@@ -45,7 +45,7 @@
 ## 📊 Stats
 
 - **Stats**: hit rate, streaks, balls back, records per opponent (saved in your browser)
-- **Almost all-time high**: most wins site-wide, can get wiped now and then
+- **Almost all-time high**: most wins site-wide, saved in a Vercel Blob
 
 ## 📏 Rules
 

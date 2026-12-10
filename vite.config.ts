@@ -13,8 +13,8 @@ const rng = fileURLToPath(
 
 /**
  * Serve the Vercel Functions in `api/` from `npm run dev` too, so the leaderboard works without
- * `vercel dev`. `/api/leaderboard` runs the GET or POST export of `api/leaderboard.ts`. Outside
- * Vercel the Runtime Cache falls back to memory, so the board lasts until the dev server restarts.
+ * `vercel dev`. `/api/leaderboard` runs the GET or POST export of `api/leaderboard.ts`. Without
+ * the production Blob token the board is kept in memory, so it lasts until the dev server restarts.
  */
 function apiRoutes(): Plugin {
   return {

@@ -1,4 +1,3 @@
-import { getCache } from "@vercel/functions";
 import {
   addResult,
   emptyBoard,
@@ -8,21 +7,20 @@ import {
 } from "../src/domain/leaderboard/board.js";
 import { checkNickname } from "../src/domain/nickname.js";
 import { onWordlist } from "../src/domain/wordlist.js";
+import { blobStore, hasBlobToken, memoryStore, type DocStore } from "./_lib/boardStore.js";
 import { json, readJson } from "./_lib/http.js";
 
 /**
  * Bump the version when the shape of `Board` changes in a way old boards cannot be read with: the
  * new code then starts a fresh board instead of misreading the old one.
  */
-const BOARD_KEY = "board:v1";
-const BOARD_TTL_S = 60 * 60 * 24 * 90;
+const BOARD_PATH = "leaderboard/board-v1.json";
+const SAVE_ATTEMPTS = 4;
 
 const HIDDEN_OPPONENT = "Opponent";
 
-const cache = () => getCache({ namespace: "birpong-leaderboard" });
-
-const saveBoard = (board: Board) =>
-  cache().set(BOARD_KEY, board, { ttl: BOARD_TTL_S, name: "leaderboard" });
+// Only production has the Blob store's token, so previews and local dev never touch the real board.
+const store: DocStore = hasBlobToken() ? blobStore(BOARD_PATH) : memoryStore();
 
 const looksLikeBoard = (value: unknown): value is Board => {
   const b = value as Partial<Board> | null;
@@ -36,19 +34,39 @@ const looksLikeBoard = (value: unknown): value is Board => {
   );
 };
 
-/** The current board. With none saved, the first request saves an empty one, fixing its start date. */
-async function loadBoard(): Promise<Board> {
-  const saved: unknown = await cache().get(BOARD_KEY);
-  if (looksLikeBoard(saved)) return saved;
-  const board = emptyBoard(new Date().toISOString());
-  await saveBoard(board);
-  return board;
+interface Loaded {
+  board: Board;
+  version: string | null;
+  /** True when nothing readable was stored, so `board` is a new empty one. */
+  fresh: boolean;
+}
+
+async function loadBoard(): Promise<Loaded> {
+  const { value, version } = await store.load();
+  if (looksLikeBoard(value)) return { board: value, version, fresh: false };
+  return { board: emptyBoard(new Date().toISOString()), version, fresh: true };
+}
+
+/**
+ * Read the board, change it, and write it back only if nobody wrote in between; otherwise start
+ * over. A change that returns the same board writes nothing, unless the board is new: saving it
+ * fixes its start date.
+ */
+async function updateBoard(change: (board: Board) => Board): Promise<Board | null> {
+  for (let attempt = 0; attempt < SAVE_ATTEMPTS; attempt++) {
+    const { board, version, fresh } = await loadBoard();
+    const next = change(board);
+    if (next === board && !fresh) return board;
+    if (await store.save(next, version)) return next;
+  }
+  return null;
 }
 
 const view = (board: Board) => ({ since: board.since, rows: topRows(board) });
 
 export async function GET(): Promise<Response> {
-  return json(view(await loadBoard()));
+  const board = await updateBoard((b) => b);
+  return board ? json(view(board)) : json({ error: "Busy, try again." }, 503);
 }
 
 export async function POST(request: Request): Promise<Response> {
@@ -60,10 +78,8 @@ export async function POST(request: Request): Promise<Response> {
   const check = checkNickname(result.name);
   if (!check.ok) return json({ error: check.reason }, 422);
 
-  const before = await loadBoard();
   const opponent =
     result.opponent && onWordlist(result.opponent) ? HIDDEN_OPPONENT : result.opponent;
-  const after = addResult(before, { ...result, name: check.name, opponent });
-  if (after !== before) await saveBoard(after);
-  return json(view(after));
+  const board = await updateBoard((b) => addResult(b, { ...result, name: check.name, opponent }));
+  return board ? json(view(board)) : json({ error: "Busy, try again." }, 503);
 }

@@ -319,10 +319,7 @@ export class HomeScreen implements Screen {
           year: "numeric",
         })
       : "";
-    const since = view ? ` Current one started ${started}.` : "";
-    card.append(
-      el("p", "fineprint", `Ephemeral: kept in a cache, so it can get wiped now and then.${since}`),
-    );
+    if (view) card.append(el("p", "fineprint", `Counting since ${started}.`));
   }
 
   private renderLevels(): void {
