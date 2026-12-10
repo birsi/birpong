@@ -26,7 +26,7 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@vercel/functions": "^3.12.2",
+    "@vercel/blob": "^2.9.0",
     "obscenity": "^0.4.6",
     "phaser": "^4.2.1",
     "trystero": "^0.27.0"
