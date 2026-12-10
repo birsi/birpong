@@ -1,0 +1,64 @@
+<!doctype html>
+<!-- Source for public/og.png (1200x630). Regenerate with:
+     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --hide-scrollbars \
+       --window-size=1200,630 --virtual-time-budget=5000 --screenshot=public/og.png docs/design/og.html -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&family=Silkscreen:wght@700&display=block"
+    />
+    <style>
+      * { margin: 0; box-sizing: border-box; }
+      body {
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        background: linear-gradient(180deg, #000 0%, #1c1c1f 100%);
+        color: #fff;
+        font-family: "JetBrains Mono", monospace;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 36px;
+      }
+      h1 {
+        font-family: "Silkscreen", monospace;
+        font-size: 132px;
+        line-height: 1;
+        letter-spacing: 0.04em;
+      }
+      p { font-size: 34px; color: #d4d4d8; }
+      .cta {
+        font-size: 26px;
+        color: #27d17f;
+        border: 3px solid #27d17f;
+        padding: 12px 26px;
+        letter-spacing: 0.08em;
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="760" height="190" viewBox="0 0 240 60">
+      <rect x="1" y="1" width="238" height="58" fill="#000" stroke="#d4d4d8" stroke-width="1" />
+      <line x1="120" y1="1" x2="120" y2="59" stroke="#52525b" stroke-width="0.5" />
+      <circle cx="120" cy="30" r="8" fill="none" stroke="#52525b" stroke-width="0.5" />
+      <g id="rack" fill="#27272a" stroke="#fff" stroke-width="0.9">
+        <circle cx="9" cy="15" r="3.6" /><circle cx="9" cy="25" r="3.6" />
+        <circle cx="9" cy="35" r="3.6" /><circle cx="9" cy="45" r="3.6" />
+        <circle cx="17.7" cy="20" r="3.6" /><circle cx="17.7" cy="30" r="3.6" />
+        <circle cx="17.7" cy="40" r="3.6" /><circle cx="26.4" cy="25" r="3.6" />
+        <circle cx="26.4" cy="35" r="3.6" /><circle cx="35.1" cy="30" r="3.6" />
+      </g>
+      <use href="#rack" transform="translate(240 0) scale(-1 1)" />
+      <circle cx="226.4" cy="25" r="3.6" fill="#27d17f" stroke="#27d17f" stroke-width="0.9" />
+      <path d="M 60 44 Q 140 6 222 25" fill="none" stroke="#27d17f" stroke-width="0.7" stroke-dasharray="2 2" />
+      <circle cx="60" cy="44" r="1.8" fill="#fff" />
+    </svg>
+    <h1>BIRPONG</h1>
+    <p>Online beer pong for the browser.</p>
+    <div class="cta">▶ PLAY FREE · BIRPONG.BIRSAK.NET</div>
+  </body>
+</html>
