@@ -490,7 +490,8 @@
   animation: rps-ask 1.8s ease-in-out infinite;
   animation-delay: calc(var(--i) * 0.2s);
 }
-.rps--your-move .rps__pick:hover {
+/* Once the pointer is over the picks, only the one under it lights up. */
+.rps--your-move .rps__picks:hover .rps__pick {
   animation: none;
 }
 @keyframes rps-hint {
@@ -545,7 +546,7 @@
     border-color: var(--color-text-muted);
   }
   25% {
-    border-color: var(--color-accent);
+    border-color: color-mix(in srgb, var(--color-accent) 55%, var(--color-text-muted));
   }
 }
 @media (prefers-reduced-motion: reduce) {
