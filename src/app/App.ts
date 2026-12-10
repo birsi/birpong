@@ -14,6 +14,7 @@ import { HomeScreen, type HomeOptions } from "./screens/HomeScreen";
 import { LobbyScreen } from "./screens/LobbyScreen";
 import { ResultScreen } from "./screens/ResultScreen";
 import { StatsScreen } from "./screens/StatsScreen";
+import { enterLandscape, exitLandscape } from "../ui/landscape";
 import type { Navigator, Screen } from "./types";
 
 const LEFT_ROOM = "The other player left the room.";
@@ -105,6 +106,7 @@ export class App implements Navigator {
   }
 
   private playMatch(first: Side, driver: MatchDriver, rematch: () => void): void {
+    enterLandscape();
     this.show(() => {
       const match = new MatchController(this.root, first, driver, {
         onFinished: (state) => this.finish(state, driver, rematch),
@@ -112,7 +114,12 @@ export class App implements Navigator {
         onOpponentLeft: () => this.home(LEFT_ROOM),
         onOutOfSync: () => this.home(OUT_OF_SYNC),
       });
-      return { destroy: () => match.destroy() };
+      return {
+        destroy: () => {
+          match.destroy();
+          exitLandscape();
+        },
+      };
     });
   }
 

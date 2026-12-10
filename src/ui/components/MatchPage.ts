@@ -1,5 +1,6 @@
 import { sfx } from "../../audio/Sfx";
 import { button, el } from "../dom";
+import { canLockLandscape, enterLandscape } from "../landscape";
 import type { ScoreCard } from "./ScoreCard";
 import type { ShotPanel } from "./ShotPanel";
 import type { ThrowLog } from "./ThrowLog";
@@ -38,15 +39,15 @@ export class MatchPage {
     nav.append(soundToggle(), rules, button("btn", "Leave match", header.onLeave));
     bar.append(brand, nav);
 
-    const scores = el("div", "row");
+    const scores = el("div", "row row--scores");
     scores.append(parts.scoreA.root, parts.turn.root, parts.scoreB.root);
-    const lower = el("div", "row");
+    const lower = el("div", "row row--lower");
     lower.append(parts.shotPanel.root, parts.log.root);
 
     const inner = el("div", "match__inner");
     inner.append(bar, scores, this.arena, lower);
     const page = el("div", "match");
-    page.append(inner);
+    page.append(inner, rotatePrompt(page));
     root.replaceChildren(page);
   }
 }
@@ -62,4 +63,25 @@ function soundToggle(): HTMLButtonElement {
   });
   paint();
   return toggle;
+}
+
+/** Shown on phones held upright, where the table would be a thin strip. */
+function rotatePrompt(page: HTMLElement): HTMLElement {
+  const prompt = el("div", "rotate");
+  prompt.setAttribute("role", "dialog");
+  prompt.ariaLabel = "Turn your phone sideways";
+  const icon = el("div", "rotate__phone");
+  icon.ariaHidden = "true";
+  const actions = el("div", "rotate__actions");
+  if (canLockLandscape()) {
+    actions.append(button("btn btn--primary", "Go landscape", () => enterLandscape()));
+  }
+  actions.append(button("btn", "Play upright anyway", () => page.classList.add("match--upright")));
+  prompt.append(
+    icon,
+    el("h2", "display", "TURN YOUR PHONE"),
+    el("p", "muted", "The table needs the width. Hold your phone sideways to play."),
+    actions,
+  );
+  return prompt;
 }
