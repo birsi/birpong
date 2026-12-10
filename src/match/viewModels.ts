@@ -112,13 +112,11 @@ export function logTurns(
       groups.push(group);
     }
     const waiting = r.hit && state.pending.length > 0 && r.turn === state.turn;
-    const cups = r.marked === 2 ? " · 2 cups" : "";
-    const later = " · goes at turn end";
     group.balls.push({
       n: group.balls.length + 1,
       shot: r.shot === "air" ? "Air" : "Bounce",
       outcome: !r.hit ? "miss" : waiting ? "pending" : "hit",
-      result: !r.hit ? "Miss" : waiting ? `Hit${later}` : `Hit${cups}`,
+      result: !r.hit ? "Miss" : r.marked === 2 ? "Hit ×2" : "Hit",
     });
   }
   return groups.slice(-turns).reverse();
