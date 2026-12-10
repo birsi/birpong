@@ -92,11 +92,8 @@
   border-color: var(--color-accent);
   display: flex;
   flex-direction: column;
-  gap: 8px;
-}
-.card--turn p {
-  margin: 0;
-  font-size: 13px;
+  justify-content: center;
+  gap: 14px;
 }
 .stack {
   display: flex;
@@ -160,13 +157,6 @@
 .count__l {
   font-size: 12px;
 }
-.turn__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
 .turn__title {
   font-family: "Silkscreen", "JetBrains Mono", monospace;
   font-size: 22px;
@@ -177,8 +167,9 @@
 .turn__balls {
   display: flex;
   align-items: center;
-  gap: 14px;
-  font-size: 12px;
+  gap: 20px;
+  font-size: 13px;
+  color: var(--color-text-muted);
 }
 .turn__ball {
   display: flex;
@@ -191,6 +182,13 @@
   border-radius: 50%;
   border: 1px solid var(--color-text-muted);
   box-sizing: border-box;
+}
+.turn__ball--hit {
+  color: var(--color-accent);
+}
+.turn__ball--miss {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
 }
 .turn__ball--hit i {
   background: var(--color-accent);
@@ -207,6 +205,18 @@
   box-shadow:
     0 0 0 2px var(--color-surface),
     0 0 0 4px var(--color-accent);
+}
+/* What just happened, one line above the table. Its height is fixed so the table never moves. */
+.status {
+  margin: 0;
+  min-height: 1.5em;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--color-text-strong);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .arena {
   position: relative;
@@ -429,7 +439,7 @@
     min-height: calc(100dvh - 12px);
     display: grid;
     grid-template-columns: 1fr auto;
-    grid-template-rows: auto 1fr auto;
+    grid-template-rows: auto auto 1fr auto;
     gap: 6px 8px;
   }
   .match__bar {
@@ -496,8 +506,10 @@
   .count__n {
     font-size: 22px;
   }
-  .turn__head {
-    flex-wrap: nowrap;
+  .row--scores .card--turn {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
     gap: 8px;
   }
   .turn__title {
@@ -511,24 +523,22 @@
   .row--scores .card--turn {
     overflow: hidden;
   }
-  .card--turn p {
+  .status {
+    grid-column: 1 / -1;
+    grid-row: 2;
     font-size: 11px;
-    line-height: 1.3;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
   .arena {
     grid-column: 1 / -1;
-    grid-row: 2;
+    grid-row: 3;
     align-self: center;
     justify-self: center;
-    width: min(100%, calc((100dvh - 110px) * 300 / 70));
+    width: min(100%, calc((100dvh - 130px) * 300 / 70));
     border-radius: 4px;
   }
   .row--lower {
     grid-column: 1 / -1;
-    grid-row: 3;
+    grid-row: 4;
     flex-wrap: nowrap;
   }
   .card--panel {

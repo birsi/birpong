@@ -33,6 +33,9 @@ export type BallKind = "hit" | "miss" | "now" | "waiting";
 
 export interface BallView {
   kind: BallKind;
+  /** What the card shows: always "Ball 1" or "Ball 2", so the layout never shifts. */
+  name: string;
+  /** The full state, for screen readers: "Ball 1 hit". */
   label: string;
 }
 
@@ -55,15 +58,14 @@ export function turnView(
   const balls = over
     ? null
     : Array.from({ length: BALLS_PER_ROUND }, (_, i): BallView => {
-        const n = i + 1;
+        const name = `Ball ${i + 1}`;
         const done = thrown[i];
-        if (done)
-          return {
-            kind: done.hit ? "hit" : "miss",
-            label: `Ball ${n} ${done.hit ? "hit" : "miss"}`,
-          };
-        if (i === state.ballsThrown) return { kind: "now", label: `Ball ${n} aiming` };
-        return { kind: "waiting", label: `Ball ${n}` };
+        if (done) {
+          const result = done.hit ? "hit" : "miss";
+          return { kind: result, name, label: `${name} ${result}` };
+        }
+        if (i === state.ballsThrown) return { kind: "now", name, label: `${name} aiming` };
+        return { kind: "waiting", name, label: name };
       });
   const waiting = `${names[state.thrower]} is aiming…`;
   const text = note || (humanTurn || over ? hint(state, shot) : waiting);
