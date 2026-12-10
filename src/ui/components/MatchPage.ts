@@ -45,7 +45,7 @@ export class MatchPage {
     lower.append(parts.shotPanel.root, parts.log.root);
 
     const inner = el("div", "match__inner");
-    inner.append(bar, scores, this.arena, lower);
+    inner.append(bar, scores, parts.turn.status, this.arena, lower);
     const page = el("div", "match");
     page.append(inner, rotatePrompt(page));
     root.replaceChildren(page);
