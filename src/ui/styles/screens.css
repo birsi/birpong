@@ -75,6 +75,13 @@
     animation: none;
   }
 }
+/* Touch screens have no hover to start the ripple, so there it simply runs. */
+@media (hover: none) and (prefers-reduced-motion: no-preference) {
+  .hero__letter {
+    animation: hero-letter 3.2s ease-in-out infinite;
+    animation-delay: calc(var(--i) * 0.14s);
+  }
+}
 .display--win {
   --wave-base: var(--color-accent);
   --wave-peak: color-mix(in srgb, var(--color-accent) 35%, var(--color-text-strong));
