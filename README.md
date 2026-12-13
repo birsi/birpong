@@ -14,7 +14,7 @@
 [![Deployed on Vercel](https://img.shields.io/badge/deployed_on-Vercel-000000?logo=vercel)](https://birpong.birsak.net)
 [![Last commit](https://img.shields.io/github/last-commit/birsi/birpong)](https://github.com/birsi/birpong/commits/main)
 
-<img src="docs/design/screens/match.png" alt="A Birpong match against the CPU: both racks seen from above, the aim line running from the ball to the target cup" width="820">
+<img src="docs/screenshots/match.png" alt="A Birpong match against the CPU: both racks seen from above, the aim line running from the ball to a cup in the CPU's rack, with the turn card, power bar and last throws around the table" width="820">
 
 </div>
 
@@ -53,7 +53,7 @@
 - Re-rack at 6, 3 and 1 cups
 - First thrower clears the rack: the other side gets one last turn
 - Both clear: sudden death with 3 cups each
-- Full rules: [`docs/SPEC.md`](docs/SPEC.md)
+- Full rules: [`beerpongsaustria.com`](https://www.beerpongaustria.com/beer-pong-austria-game-rules/)
 
 ## 📄 License
 
