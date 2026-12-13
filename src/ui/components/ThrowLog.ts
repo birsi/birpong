@@ -1,43 +1,49 @@
 import type { LogTurn } from "../../match/viewModels";
 import { el } from "../dom";
 
-/** The last few turns, newest on top: one row per turn, its balls side by side. */
+/**
+ * The last few turns, newest on top: one row per turn, its balls side by side. Every width is
+ * fixed, so the card keeps its size from the first throw on; balls back wrap to a second line.
+ */
 export class ThrowLog {
   readonly root = el("section", "card card--log log");
-  private readonly turns = el("ol", "log__turns");
+  private readonly grid = el("div", "log__grid");
 
   constructor() {
     this.root.ariaLabel = "Last throws";
-    this.root.append(el("h2", "label", "Last throws"), this.turns);
+    this.root.append(el("h2", "label", "Last throws"), this.grid);
   }
 
   update(turns: LogTurn[]): void {
     if (turns.length === 0) {
-      this.turns.replaceChildren(el("li", "log__empty", "No throws yet."));
+      this.grid.replaceChildren(el("p", "log__empty", "No throws yet."));
       return;
     }
-    this.turns.replaceChildren(
-      ...turns.map((turn) => {
-        const head = el("div", "log__head");
-        head.append(
-          el("span", "log__turn", `Turn ${turn.turn}`),
-          el("span", turn.mine ? "tag" : "tag tag--b", turn.tag),
+    const rows: HTMLElement[] = [];
+    turns.forEach((turn, age) => {
+      const fade = `log__cell--age${Math.min(age, 3)}`;
+      const balls = el("div", `log__balls ${fade}`);
+      for (const ball of turn.balls) {
+        const pending =
+          ball.outcome === "pending" ? ". The cup is removed at the end of the turn" : "";
+        const cups = ball.result === "Hit ×2" ? ", 2 cups" : "";
+        const cell = el("div", `log__ball log__ball--${ball.outcome}`);
+        cell.setAttribute("role", "img");
+        cell.ariaLabel = `${turn.who}, ball ${ball.n}, ${ball.shot}: ${ball.outcome === "miss" ? "miss" : "hit"}${cups}${pending}`;
+        if (pending) cell.title = `Hit${pending}.`;
+        cell.append(
+          el("i", "log__dot"),
+          el("span", "log__shot", ball.shot),
+          el("span", "log__result", ball.result),
         );
-        const balls = el("ol", "log__balls");
-        for (const ball of turn.balls) {
-          const row = el("li", `log__ball log__ball--${ball.outcome}`);
-          row.ariaLabel = `${turn.who}, ball ${ball.n}, ${ball.shot}: ${ball.result}`;
-          row.append(
-            el("i", "log__dot"),
-            el("span", "log__shot", ball.shot),
-            el("span", "log__result", ball.result),
-          );
-          balls.append(row);
-        }
-        const item = el("li", "log__group");
-        item.append(head, balls);
-        return item;
-      }),
-    );
+        balls.append(cell);
+      }
+      rows.push(
+        el("span", `log__turn ${fade}`, `Turn ${turn.turn}`),
+        el("span", `${turn.mine ? "tag" : "tag tag--b"} ${fade}`, turn.tag),
+        balls,
+      );
+    });
+    this.grid.replaceChildren(...rows);
   }
 }

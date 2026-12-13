@@ -344,51 +344,48 @@
   padding: 0;
   list-style: none;
 }
-.log__turns {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.log__group {
+/* Fixed columns: turn, tag, then room for two balls. Nothing here sizes to its content, so the
+   card never changes width during a match. */
+.log__grid {
+  --log-ball: 136px;
+  --log-ball-gap: 20px;
   display: grid;
-  grid-template-columns: 116px 1fr;
+  grid-template-columns: 8ch 44px calc(2 * var(--log-ball) + var(--log-ball-gap));
   align-items: center;
-  gap: 12px;
-}
-/* Older turns fade, so the newest reads first. */
-.log__group:nth-child(2) {
-  opacity: 0.8;
-}
-.log__group:nth-child(3) {
-  opacity: 0.65;
-}
-.log__group:nth-child(n + 4) {
-  opacity: 0.45;
-}
-.log__head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  gap: 10px 12px;
+  font-size: 13px;
+  white-space: nowrap;
 }
 .log__turn {
   font-size: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-text-strong);
-  white-space: nowrap;
+}
+.log__grid .tag {
+  justify-self: start;
 }
 .log__balls {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 20px;
+  gap: 6px var(--log-ball-gap);
 }
 .log__ball {
-  flex: 1 1 150px;
-  display: flex;
+  width: var(--log-ball);
+  display: grid;
+  grid-template-columns: 10px 64px 1fr;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
-  white-space: nowrap;
+}
+/* Older turns fade, so the newest reads first. */
+.log__cell--age1 {
+  opacity: 0.8;
+}
+.log__cell--age2 {
+  opacity: 0.65;
+}
+.log__cell--age3 {
+  opacity: 0.45;
 }
 .log__dot {
   width: 10px;
@@ -405,7 +402,6 @@
   border: 2px solid var(--color-accent);
 }
 .log__shot {
-  min-width: 46px;
   box-sizing: border-box;
   text-align: center;
   font-size: 10px;
@@ -424,11 +420,13 @@
   color: var(--color-text-strong);
 }
 .log__empty {
+  grid-column: 1 / -1;
   font-size: 13px;
   color: var(--color-text-muted);
 }
+/* As wide as its grid; the shot panel takes the rest of the row. */
 .card--log {
-  flex-basis: 420px;
+  flex: 0 1 auto;
 }
 .shot:disabled {
   opacity: 0.5;
