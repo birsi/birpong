@@ -20,6 +20,18 @@ export interface HomeOptions {
  * The big title. Hovering it starts a colour ripple; once the cursor leaves, each letter finishes the
  * cycle it is in and settles back to white instead of snapping.
  */
+const AUTHOR_URL = "https://github.com/birsi";
+
+function credit(): HTMLElement {
+  const link = el("a", undefined, "Birsi");
+  link.href = AUTHOR_URL;
+  link.target = "_blank";
+  link.rel = "noreferrer";
+  const line = el("p", "credit", "Built with <3 by ");
+  line.append(link);
+  return line;
+}
+
 function heroTitle(text: string): HTMLHeadingElement {
   const title = splitLetters(el("h1", "display display--hero"), text, "hero__letter");
   const letters = [...title.children] as HTMLElement[];
@@ -79,6 +91,7 @@ export class HomeScreen implements Screen {
       this.profileCard(),
       this.modes(),
       this.board,
+      credit(),
     );
     root.replaceChildren(page);
     this.renderLevels();
@@ -254,7 +267,7 @@ export class HomeScreen implements Screen {
   private renderBoard(view: LeaderboardView | null | undefined): void {
     const card = this.board;
     card.replaceChildren(
-      el("h2", "display", "ALMOST ALL-TIME HIGH"),
+      el("h2", "display", "ALL-TIME HIGH"),
       el("p", "muted", "Most wins, solo and online, and who each player meets most."),
     );
 

@@ -193,6 +193,19 @@
 .table--board tr.is-me td {
   background: color-mix(in srgb, var(--color-accent) 12%, transparent);
 }
+.credit {
+  margin: 0;
+  font-size: 12px;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+.credit a {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+.credit a:hover {
+  text-decoration: underline;
+}
 .fineprint {
   margin: 0;
   font-size: 11px;

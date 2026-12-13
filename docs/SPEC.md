@@ -2,7 +2,7 @@
 
 Birpong is an online, playable beer pong game for the browser: 2D, bird's-eye view, minimal and slightly retro. It is built in iterations. This file records what has been decided, what the design shows, and what is still open.
 
-Status: all six planned iterations are built (rules engine, table and drag throw, solo CPU on three levels, local stats, online rooms, local leaderboard), plus the shared almost all-time high board. The game is on `main` and deployed on Vercel at https://birpong.birsak.net (production; merges to `main` redeploy). What is left is in "Open decisions". There are no accounts and none are planned: stats and the name live in the player's own browser; only finished results go to the shared board.
+Status: all six planned iterations are built (rules engine, table and drag throw, solo CPU on three levels, local stats, online rooms, local leaderboard), plus the shared all-time high board. The game is on `main` and deployed on Vercel at https://birpong.birsak.net (production; merges to `main` redeploy). What is left is in "Open decisions". There are no accounts and none are planned: stats and the name live in the player's own browser; only finished results go to the shared board.
 
 ## Sources
 
@@ -67,7 +67,7 @@ Where a ball lands decides what it does. Distances are measured from the cup cen
 | Team size                     | 1 v 1; the one player throws both balls. The source rules are 2 v 2.                              |
 | Time limit                    | Dropped. Matches have no clock; the lobby design no longer shows one.                             |
 | Accounts                      | None. Players have a nickname, which they must choose before playing (no anonymous guests).        |
-| Stats and leaderboard         | Stats and the per-opponent records stay in the player's own browser. The only server-side data is the almost all-time high board (see "Almost all-time high"). |
+| Stats and leaderboard         | Stats and the per-opponent records stay in the player's own browser. The only server-side data is the all-time high board (see "All-time high"). |
 
 ### Not applicable in a digital game
 
@@ -143,13 +143,13 @@ Records per opponent, computed from the matches saved on the device. It is the "
 - Online opponents are matched by nickname, ignoring case and surrounding spaces, and shown with their latest spelling. An online player who is called "CPU easy" is a separate row from the CPU.
 - With no matches the tab says so. Because nothing leaves the device, the list only ever contains opponents this browser has played; it is not a ranking of players.
 
-### Almost all-time high
+### All-time high
 
 A shared leaderboard on the home screen, below the modes: the ten players with the most wins on this site, solo and online together.
 
 - Each player's own browser reports their result after a match (`POST /api/leaderboard` with the match id, nickname and win or loss). A resent match id is not counted twice. Names are matched ignoring case and surrounding spaces, shown in their latest spelling.
 - Ranked by wins, then win rate, then fewer matches, then name. Players without a win are not listed. The player's own row is highlighted.
-- Ephemeral by design: the board lives in Vercel's Runtime Cache, not a database. It carries over between deploys (fixed key `board:v1`; bump the version if the stored shape changes), expires 90 days after the last saved result, and the cache may evict it sooner. Preview deploys have their own board. The fine print under the table says so. Two results at the same moment can overwrite each other; accepted.
+- Kept for good: the board is one private JSON file, `leaderboard/board-v1.json`, in the Vercel Blob store `birpong-leaderboard`, connected to production only (bump the version in the path if the stored shape changes). It carries over between deploys. Writes are conditional on the version read, with retries, so two results at the same moment both count. Preview deploys and local dev have no Blob token and keep a board in memory. The fine print under the table gives the date the board started.
 - Results are reported by the browser, so a determined cheater can fake them. Accepted, as for online rooms.
 
 ### Name moderation
